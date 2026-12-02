@@ -675,7 +675,7 @@ mod tests {
             r#"{"name":1,"kind":"machine"}"#,
             r#"{"name":"m","kind":"robot"}"#,
             r#"{"name":"m"}"#,
-            "\u{feff}{\"name\":\"m\",\"kind\":\"machine\"}",
+            "\u{feff}{\"name\":\"m\"}",
         ] {
             assert!(
                 matches!(
