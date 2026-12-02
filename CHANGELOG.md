@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The test count in the README is the current one:** the README in the eight languages says 74 tests of the Rust code, as the status page does; the translations have no native review.
 - **A profile, a measurements file or a settings file saved with a byte order mark is read:** editors of Windows put the mark at the start of a UTF-8 file and it was refused (`a JSON object was expected`, or an unknown key in the settings).
 - **A bound of `-0.0` has the hash of `0.0`:** the two are the same bound but were written differently, so two profiles with the same content had different hashes.
 - **`verify` refuses a limit that is not a finite number when a measurement answers it:** with the check of the profile switched off such a limit let every measurement pass (an infinite minimum with a tolerance of zero turned into not-a-number). The error names the limit.
