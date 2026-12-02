@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A profile, a measurements file or a settings file saved with a byte order mark is read:** editors of Windows put the mark at the start of a UTF-8 file and it was refused (`a JSON object was expected`, or an unknown key in the settings).
+- **A bound of `-0.0` has the hash of `0.0`:** the two are the same bound but were written differently, so two profiles with the same content had different hashes.
+- **`verify` refuses a limit that is not a finite number when a measurement answers it:** with the check of the profile switched off such a limit let every measurement pass (an infinite minimum with a tolerance of zero turned into not-a-number). The error names the limit.
+- **11 more tests** of the Rust code: the byte order mark, `-0.0`, limits that are not finite, a field written twice in a tool or a limit, input nested very deep, numbers out of range, text after the measurements, a directory or a file that is not text as input, a file over the size limit, and the signs, exponents and spaces of the numbers of the settings.
+
 ## [0.0.6] - A verification that compares nothing fails
 
 - **`verify` fails when it compares nothing:** with a profile without limits, or with no measurement that answers one, it said "0 violations" and exit code 0. It now says that nothing was compared and exits with 1. A partly measured profile behaves as before.
