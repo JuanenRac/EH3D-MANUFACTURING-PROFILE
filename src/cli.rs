@@ -333,6 +333,58 @@ mod tests {
     }
 
     #[test]
+    fn a_directory_a_file_that_is_not_text_and_a_file_too_large_exit_2() {
+        let work = tempfile::tempdir().unwrap();
+        let binary = work.path().join("binary.json");
+        let big = work.path().join("big.json");
+        let cfg = work.path().join("c.cfg");
+        fs::write(&binary, [0xff_u8, 0xfe, 0x00, 0x7b]).unwrap();
+        fs::write(&big, GOOD).unwrap();
+        fs::write(&cfg, "max_file_bytes = 10\n").unwrap();
+        let dir = work.path().to_str().unwrap();
+        let (code, out, err) = call(&["check", dir]);
+        assert_eq!(code, 2, "{out}");
+        assert!(err.starts_with("error: "), "{err}");
+        assert_eq!(err.lines().count(), 1, "{err}");
+        let (code, _, err) = call(&["hash", binary.to_str().unwrap()]);
+        assert_eq!(code, 2);
+        assert!(err.contains("cannot read"), "{err}");
+        let (code, _, err) = call(&[
+            "--config",
+            cfg.to_str().unwrap(),
+            "check",
+            big.to_str().unwrap(),
+        ]);
+        assert_eq!(code, 2);
+        assert!(err.contains("limit exceeded"), "{err}");
+        // a settings file that is a directory or cannot be read is not defaults
+        assert_eq!(call(&["--config", dir, "check", dir]).0, 2);
+        assert_eq!(call(&["--config", "no-such.cfg", "check", "x"]).0, 2);
+    }
+
+    #[test]
+    fn a_profile_and_measurements_saved_with_a_byte_order_mark_are_read() {
+        let work = tempfile::tempdir().unwrap();
+        let good = work.path().join("good.json");
+        let low = work.path().join("low.json");
+        let cfg = work.path().join("c.cfg");
+        fs::write(&good, format!("\u{feff}{GOOD}")).unwrap();
+        fs::write(&low, "\u{feff}{\"track_mm\":0.1}").unwrap();
+        fs::write(&cfg, "\u{feff}check_before_verify = on\n").unwrap();
+        let (code, out, _) = call(&["check", good.to_str().unwrap()]);
+        assert_eq!((code, out.as_str()), (0, "# 0 findings\n"));
+        let (code, out, _) = call(&[
+            "--config",
+            cfg.to_str().unwrap(),
+            "verify",
+            good.to_str().unwrap(),
+            low.to_str().unwrap(),
+        ]);
+        assert_eq!(code, 1, "{out}");
+        assert!(out.contains("PHOENIX-MPRO-006"), "{out}");
+    }
+
+    #[test]
     fn names_read_from_the_input_cannot_start_a_line_of_their_own() {
         let work = tempfile::tempdir().unwrap();
         let file = |name: &str, text: &str| {

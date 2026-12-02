@@ -34,6 +34,9 @@ pub enum MproError {
     /// A measurement is not a finite number, so it cannot be compared with a limit.
     #[error("the measurement `{0}` is not a finite number")]
     NonFiniteMeasurement(String),
+    /// A limit that a measurement answers is not a finite number, so the comparison would mean nothing.
+    #[error("the limit `{0}` is not a finite number")]
+    NonFiniteLimit(String),
     /// A measurement names a quantity that no limit of the profile mentions, and the settings say that is an error.
     #[error("no limit of the profile mentions the measurement `{0}`")]
     UnknownMeasurement(String),

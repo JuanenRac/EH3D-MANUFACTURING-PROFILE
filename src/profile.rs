@@ -97,10 +97,15 @@ where
     deserializer.deserialize_map(Unique(std::marker::PhantomData))
 }
 
+/// The text without the byte order mark that some editors of Windows put at the start of a UTF-8 file.
+pub(crate) fn without_bom(text: &str) -> &str {
+    text.strip_prefix('\u{feff}').unwrap_or(text)
+}
+
 /// Read the measurements of a design: a JSON object of quantity to number. A quantity written twice is an error, because only one of the two would be compared.
 pub fn measurements_from_json(text: &str) -> Result<BTreeMap<String, f64>, MproError> {
     let bad = |e: serde_json::Error| MproError::BadJson(e.to_string());
-    let mut reader = serde_json::Deserializer::from_str(text);
+    let mut reader = serde_json::Deserializer::from_str(without_bom(text));
     let measurements = unique_map(&mut reader).map_err(bad)?;
     reader.end().map_err(bad)?;
     Ok(measurements)
@@ -181,6 +186,7 @@ impl Profile {
                 what: "profile bytes",
             });
         }
+        let text = without_bom(text);
         // a JSON array would be read as a list of the fields in order, so only an object is a profile
         if !text.trim_start().starts_with('{') {
             return Err(MproError::BadJson("a JSON object was expected".into()));
@@ -195,7 +201,15 @@ impl Profile {
 
     /// The SHA-256 (lower-case hexadecimal) of the content: the same content gives the same hash whatever the order of the keys in the file it came from.
     pub fn hash(&self) -> String {
-        let text = serde_json::to_string(self).unwrap_or_default();
+        // -0.0 and 0.0 are the same bound but are written differently: both are written as 0.0
+        let mut same = self.clone();
+        for tool in &mut same.tools {
+            tool.diameter_mm += 0.0;
+        }
+        for limit in same.limits.values_mut() {
+            limit.value += 0.0;
+        }
+        let text = serde_json::to_string(&same).unwrap_or_default();
         let digest = Sha256::digest(text.as_bytes());
         digest.iter().map(|b| format!("{b:02x}")).collect()
     }
@@ -341,6 +355,10 @@ impl Profile {
             let Some(&measured) = measurements.get(quantity) else {
                 continue;
             };
+            // a bound that is not a number is below and above nothing: every measurement would pass it
+            if !limit.value.is_finite() {
+                return Err(MproError::NonFiniteLimit(name.clone()));
+            }
             let tolerance = limit.value.abs() * config.tolerance_percent / 100.0;
             let outside = if is_min {
                 measured < limit.value - tolerance
@@ -997,5 +1015,140 @@ mod tests {
         for p in [tool, kind, source, order] {
             assert_ne!(p.hash(), base);
         }
+    }
+
+    #[test]
+    fn a_byte_order_mark_at_the_start_of_a_profile_or_of_measurements_is_skipped() {
+        let config = Config::default();
+        let text = "\u{feff}{\"name\":\"m\",\"kind\":\"machine\"}";
+        assert_eq!(Profile::from_json(text, &config).unwrap().name, "m");
+        let measured = measurements_from_json("\u{feff}{\"track_mm\":0.2}").unwrap();
+        assert_eq!(measured.get("track_mm"), Some(&0.2));
+        // the mark is only skipped at the very start
+        assert!(
+            Profile::from_json("{\u{feff}\"name\":\"m\",\"kind\":\"machine\"}", &config).is_err()
+        );
+        assert!(Profile::from_json("\u{feff}\u{feff}{}", &config).is_err());
+    }
+
+    #[test]
+    fn a_bound_of_negative_zero_has_the_hash_of_zero() {
+        let config = Config::default();
+        let one = |v: &str, d: &str| {
+            let text = format!(
+                r#"{{"name":"m","kind":"machine","tools":[{{"number":1,"diameter_mm":{d}}}],"limits":{{"min_a_mm":{{"value":{v}}}}}}}"#
+            );
+            Profile::from_json(&text, &config).unwrap().hash()
+        };
+        assert_eq!(one("0.0", "0.8"), one("-0.0", "0.8"));
+        assert_ne!(one("0.0", "0.8"), one("0.5", "0.8"));
+        assert_eq!(one("1", "0.0"), one("1", "-0.0"));
+    }
+
+    #[test]
+    fn a_limit_that_is_not_finite_is_an_error_when_a_measurement_answers_it() {
+        let config = Config::default();
+        for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            for name in ["min_track_mm", "max_track_mm"] {
+                let mut p = supplier();
+                p.limits.clear();
+                p.limits.insert(name.to_string(), limit(bad, "x", ""));
+                let mut m = BTreeMap::new();
+                m.insert("track_mm".to_string(), 0.2);
+                match p.verify(&m, &config) {
+                    Err(MproError::NonFiniteLimit(n)) => assert_eq!(n, name),
+                    other => panic!("{name} {bad}: {other:?}"),
+                }
+                // a limit that no measurement answers is never compared
+                assert!(p.verify(&BTreeMap::new(), &config).unwrap().is_empty());
+            }
+        }
+        // with a tolerance of zero an infinite minimum used to turn into NaN and let everything pass
+        let mut p = supplier();
+        p.limits.clear();
+        p.limits
+            .insert("min_track_mm".to_string(), limit(f64::INFINITY, "x", ""));
+        let mut m = BTreeMap::new();
+        m.insert("track_mm".to_string(), 1.0e9);
+        assert!(p.verify(&m, &config).is_err());
+    }
+
+    #[test]
+    fn a_field_written_twice_in_the_profile_a_tool_or_a_limit_is_refused() {
+        let config = Config::default();
+        for text in [
+            r#"{"name":"a","name":"b","kind":"machine"}"#,
+            r#"{"name":"a","kind":"machine","kind":"supplier"}"#,
+            r#"{"name":"a","kind":"machine","tools":[{"number":1,"diameter_mm":1,"diameter_mm":2}]}"#,
+            r#"{"name":"a","kind":"machine","limits":{"min_a_mm":{"value":1,"value":2}}}"#,
+            r#"{"name":"a","kind":"machine","limits":{},"limits":{}}"#,
+        ] {
+            assert!(
+                matches!(
+                    Profile::from_json(text, &config),
+                    Err(MproError::BadJson(_))
+                ),
+                "{text}"
+            );
+        }
+    }
+
+    #[test]
+    fn input_nested_very_deep_is_an_error_and_never_a_crash() {
+        let config = Config::default();
+        let deep = format!("{}1{}", "[".repeat(100_000), "]".repeat(100_000));
+        let profile = format!(r#"{{"name":"m","kind":"machine","source":{deep}}}"#);
+        assert!(matches!(
+            Profile::from_json(&profile, &config),
+            Err(MproError::BadJson(_))
+        ));
+        let limits = format!(r#"{{"name":"m","kind":"machine","limits":{{"min_a_mm":{deep}}}}}"#);
+        assert!(Profile::from_json(&limits, &config).is_err());
+        let measured = format!(r#"{{"track_mm":{deep}}}"#);
+        assert!(matches!(
+            measurements_from_json(&measured),
+            Err(MproError::BadJson(_))
+        ));
+    }
+
+    #[test]
+    fn numbers_too_large_or_of_the_wrong_kind_are_errors_in_a_profile_and_in_measurements() {
+        let config = Config::default();
+        // JSON has no way to write a number that is not finite, and a number beyond the range of a double is refused
+        for text in [
+            r#"{"name":"m","kind":"machine","limits":{"max_a_mm":{"value":1e999}}}"#,
+            r#"{"name":"m","kind":"machine","limits":{"max_a_mm":{"value":NaN}}}"#,
+            r#"{"name":"m","kind":"machine","limits":{"max_a_mm":{"value":null}}}"#,
+            r#"{"name":"m","kind":"machine","limits":{"max_a_mm":{"value":"1"}}}"#,
+            r#"{"name":"m","kind":"machine","tools":[{"number":-1,"diameter_mm":1}]}"#,
+            r#"{"name":"m","kind":"machine","tools":[{"number":1.5,"diameter_mm":1}]}"#,
+            r#"{"name":"m","kind":"machine","tools":[{"number":4294967296,"diameter_mm":1}]}"#,
+        ] {
+            assert!(
+                matches!(
+                    Profile::from_json(text, &config),
+                    Err(MproError::BadJson(_))
+                ),
+                "{text}"
+            );
+        }
+        for text in [
+            r#"{"a_mm":1e999}"#,
+            r#"{"a_mm":NaN}"#,
+            r#"{"a_mm":Infinity}"#,
+            r#"{"a_mm":null}"#,
+        ] {
+            assert!(measurements_from_json(text).is_err(), "{text}");
+        }
+    }
+
+    #[test]
+    fn text_after_the_end_of_the_measurements_is_refused() {
+        assert!(measurements_from_json(r#"{"a_mm":1} {"b_mm":2}"#).is_err());
+        assert!(measurements_from_json(r#"{"a_mm":1},"#).is_err());
+        assert!(measurements_from_json("").is_err());
+        assert!(measurements_from_json("null").is_err());
+        assert!(measurements_from_json("[]").is_err());
+        assert_eq!(measurements_from_json(" {} \n").unwrap().len(), 0);
     }
 }

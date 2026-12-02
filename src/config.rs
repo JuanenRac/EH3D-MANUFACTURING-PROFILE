@@ -54,7 +54,7 @@ impl Config {
     /// Parse a settings file (`key = value` lines, `#` comments).
     pub fn parse(text: &str) -> Result<Config, MproError> {
         let mut config = Config::default();
-        for (index, raw) in text.lines().enumerate() {
+        for (index, raw) in crate::profile::without_bom(text).lines().enumerate() {
             let line = index + 1;
             let raw = raw.trim();
             if raw.is_empty() || raw.starts_with('#') {
@@ -249,6 +249,41 @@ mod tests {
                 "{bad}"
             );
         }
+    }
+
+    #[test]
+    fn a_byte_order_mark_and_windows_line_ends_of_a_settings_file_are_read() {
+        let c = Config::parse("\u{feff}units = mm, rpm\r\nrequire_source = off\r\n").unwrap();
+        assert_eq!(c.units, vec!["mm", "rpm"]);
+        assert!(!c.require_source);
+        // a mark in the middle of the file is not skipped
+        assert!(Config::parse("require_source = on\n\u{feff}units = mm\n").is_err());
+        // an empty file with only the mark is the defaults
+        assert_eq!(Config::parse("\u{feff}").unwrap(), Config::default());
+    }
+
+    #[test]
+    fn a_number_with_a_sign_an_exponent_or_a_space_is_read_or_refused_as_written() {
+        assert_eq!(
+            Config::parse("max_file_bytes = +5\n")
+                .unwrap()
+                .max_file_bytes,
+            5
+        );
+        assert!(Config::parse("max_file_bytes = -5\n").is_err());
+        assert!(Config::parse("max_file_bytes = 1e3\n").is_err());
+        assert!(Config::parse("max_file_bytes = 1 000\n").is_err());
+        assert!(Config::parse("max_file_bytes = 18446744073709551616\n").is_err());
+        assert!(Config::parse("max_entries = 1.5\n").is_err());
+        assert_eq!(
+            Config::parse("tolerance_percent = 1e1\n")
+                .unwrap()
+                .tolerance_percent,
+            10.0
+        );
+        assert!(Config::parse("tolerance_percent = -0\n").is_ok());
+        assert!(Config::parse("tolerance_percent = \n").is_err());
+        assert!(Config::parse("= 1\n").is_err());
     }
 
     #[test]
