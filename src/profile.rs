@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-MANUFACTURING-PROFILE - src/profile.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The profile: tools, limits and restrictions with their sources, the checks, the hash that cites it and the comparison with the measurements of a design.
 
