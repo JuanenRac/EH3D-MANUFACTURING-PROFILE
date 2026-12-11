@@ -46,14 +46,14 @@ Jede Zeile ist ein Teil dieses Repositorys, und die Ampel sagt, wie weit er heut
 | Bereich | Stand | Was das hier bedeutet |
 |---|---|---|
 | Repository-Prüfungen | 🟡 | Die Repository-Prüfung, die Prüfung der Bilder und die 68 Tests der Basis laufen in der CI und bestehen. |
-| Tests | 🟡 | Die 78 Tests des Rust-Codes und die 68 der Basis bestehen auf einem Rechner. Sie verwenden nur Daten, die die Tests selbst erzeugen. |
+| Tests | 🟡 | Die 94 Tests des Rust-Codes und die 68 der Basis bestehen auf einem Rechner. Sie verwenden nur Daten, die die Tests selbst erzeugen. |
 | Echte Hardware | 🟠 | Auf keiner Maschine und keiner Platine ausgeführt: nichts hier wurde auf Hardware ausprobiert. |
 | Geplante Funktion | 🟠 | Geschrieben: das Profil mit Einheiten in jedem Namen, die Werkzeugtabelle, Lieferanten-Einschränkungen mit Quelle, der Hash, der ein Profil zitiert, und die Erklärung einer Verletzung. Nicht geschrieben: die Zuordnung der Maschinendateien von Server und Werkzeugverwaltung. |
 | Anforderungen | 🟠 | 5 der 6 Anforderungen sind im Prototyp; die Zuordnung der Maschinendateien (MPRO-002) ist nur geplant. Keine ist validiert. |
 
 ## 🎯 Überblick
 
-* **Was es gibt:** eine Bibliothek und eine Befehlszeile ohne Fenster, die ein JSON-Profil lesen, prüfen (`check`), seinen Hash ausgeben (`hash`) und die Messwerte eines Entwurfs damit vergleichen (`verify`). **Geplant:** das Lesen der Maschinendateien von Server und Werkzeugverwaltung, die Verbindung zum Prüfer und eine Art Serveraufgabe.
+* **Was es gibt:** eine Bibliothek und eine Befehlszeile ohne Fenster, die ein JSON-Profil lesen, prüfen (`check`), seinen Hash ausgeben (`hash`) und die Messwerte eines Entwurfs damit vergleichen (`verify`). Es sagt auch, was sich zwischen zwei Versionen eines Profils geändert hat (`diff`): welche Grenzen enger, lockerer, hinzugefügt oder entfernt wurden. **Geplant:** das Lesen der Maschinendateien von Server und Werkzeugverwaltung, die Verbindung zum Prüfer und eine Art Serveraufgabe.
 
 ## 🧩 Rolle in EH3D
 

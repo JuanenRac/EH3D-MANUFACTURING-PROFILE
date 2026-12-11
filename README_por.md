@@ -46,14 +46,14 @@ Cada linha é uma parte deste repositório e a luz diz até onde chega hoje. É 
 | Área | Estado | O que significa aqui |
 |---|---|---|
 | Verificações do repositório | 🟡 | A verificação do repositório, a das imagens e os 68 testes da base correm na CI e passam. |
-| Testes | 🟡 | Os 78 testes do código Rust e os 68 da base passam num computador. Usam apenas dados feitos pelos próprios testes. |
+| Testes | 🟡 | Os 94 testes do código Rust e os 68 da base passam num computador. Usam apenas dados feitos pelos próprios testes. |
 | Hardware real | 🟠 | Não foi executado em nenhuma máquina nem placa: nada aqui foi experimentado em hardware. |
 | Função planeada | 🟠 | Escrito: o perfil com unidades em cada nome, a tabela de ferramentas, as restrições do fornecedor com a sua fonte, o hash que cita um perfil e a explicação de uma violação. Por escrever: a correspondência com os ficheiros de máquina do servidor e do gestor de ferramentas. |
 | Requisitos | 🟠 | 5 dos 6 requisitos estão em protótipo; a correspondência com os ficheiros de máquina (MPRO-002) está apenas planeada. Nenhum está validado. |
 
 ## 🎯 Visão geral
 
-* **O que existe:** uma biblioteca e uma linha de comandos, sem janela, que leem um perfil JSON, verificam-no (`check`), mostram o seu hash (`hash`) e comparam com ele as medidas de um projeto (`verify`). **Planeado:** a leitura dos ficheiros de máquina do servidor e do gestor de ferramentas, a ligação com o verificador e um tipo de tarefa do servidor.
+* **O que existe:** uma biblioteca e uma linha de comandos, sem janela, que leem um perfil JSON, verificam-no (`check`), mostram o seu hash (`hash`) e comparam com ele as medidas de um projeto (`verify`). Diz também o que mudou entre duas versões de um perfil (`diff`): que limites ficaram mais apertados, mais largos, foram acrescentados ou removidos. **Planeado:** a leitura dos ficheiros de máquina do servidor e do gestor de ferramentas, a ligação com o verificador e um tipo de tarefa do servidor.
 
 ## 🧩 Papel no EH3D
 

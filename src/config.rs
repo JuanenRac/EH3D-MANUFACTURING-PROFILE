@@ -27,6 +27,8 @@ pub struct Config {
     pub check_before_verify: bool,
     /// A measurement outside a limit by no more than this percent of the limit still passes (0: the limit is exact).
     pub tolerance_percent: f64,
+    /// `diff` fails (exit 1) only when a change holds a design to less than before; off, any difference fails.
+    pub diff_fail_only_on_loosened: bool,
 }
 
 impl Default for Config {
@@ -43,6 +45,7 @@ impl Default for Config {
             require_all_limits_measured: false,
             check_before_verify: true,
             tolerance_percent: 0.0,
+            diff_fail_only_on_loosened: false,
         }
     }
 }
@@ -115,6 +118,9 @@ impl Config {
                 "check_before_verify" => {
                     config.check_before_verify = flag(value).ok_or_else(bad)?
                 }
+                "diff_fail_only_on_loosened" => {
+                    config.diff_fail_only_on_loosened = flag(value).ok_or_else(bad)?
+                }
                 "tolerance_percent" => {
                     let n: f64 = value.parse().map_err(|_| bad())?;
                     if !n.is_finite() || !(0.0..=50.0).contains(&n) {
@@ -152,6 +158,20 @@ mod tests {
         );
         assert!(matches!(
             Config::parse("units = mm, rpm, MM\n"),
+            Err(MproError::ConfigBadValue { line: 1, .. })
+        ));
+    }
+
+    #[test]
+    fn the_switch_of_the_difference_reads_and_is_off_by_default() {
+        assert!(!Config::default().diff_fail_only_on_loosened);
+        assert!(
+            Config::parse("diff_fail_only_on_loosened = yes\n")
+                .unwrap()
+                .diff_fail_only_on_loosened
+        );
+        assert!(matches!(
+            Config::parse("diff_fail_only_on_loosened = 2\n"),
             Err(MproError::ConfigBadValue { line: 1, .. })
         ));
     }

@@ -167,7 +167,7 @@ impl Violation {
 }
 
 /// Split `min_x_mm` into (`true`, `x_mm`) and `max_x_mm` into (`false`, `x_mm`).
-fn split_limit(name: &str) -> Option<(bool, &str)> {
+pub(crate) fn split_limit(name: &str) -> Option<(bool, &str)> {
     if let Some(q) = name.strip_prefix("min_") {
         Some((true, q))
     } else {
