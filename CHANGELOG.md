@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.0.8] - Files are read with their size limit held, and a result that cannot be written is told, and two versions of a profile can be compared
+
 - **`diff` tells what changed between two versions of a profile:** a limit that became tighter (a minimum that went up, a maximum that went down), looser, added or removed, the changes of the tool table (by tool number, whatever the order) and of the name, kind, sources and remedies. A change that holds a design to less than before (a looser limit, a removed one, or one that cannot be classified because the name is not `min_` or `max_` or a bound is not a finite number) is counted apart. Exit code 1 for any difference, or only for a loosening when the new setting `diff_fail_only_on_loosened` is on (off by default). Written text from the files is printed on one line, so a name cannot forge a line of the result.
 - **16 more tests** of the Rust code, among them a seeded campaign that checks that the difference of two random profiles mirrors when they are swapped, and one that checks that a profile that is only tightened never loosens. Written on a branch and run on one computer only (`cargo clippy -D warnings` and `cargo test`); nothing has run with the profile of a real machine.
 
