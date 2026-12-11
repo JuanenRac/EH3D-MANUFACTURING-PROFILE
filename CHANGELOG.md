@@ -4,6 +4,9 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **`diff` tells what changed between two versions of a profile:** a limit that became tighter (a minimum that went up, a maximum that went down), looser, added or removed, the changes of the tool table (by tool number, whatever the order) and of the name, kind, sources and remedies. A change that holds a design to less than before (a looser limit, a removed one, or one that cannot be classified because the name is not `min_` or `max_` or a bound is not a finite number) is counted apart. Exit code 1 for any difference, or only for a loosening when the new setting `diff_fail_only_on_loosened` is on (off by default). Written text from the files is printed on one line, so a name cannot forge a line of the result.
+- **16 more tests** of the Rust code, among them a seeded campaign that checks that the difference of two random profiles mirrors when they are swapped, and one that checks that a profile that is only tightened never loosens. Written on a branch and run on one computer only (`cargo clippy -D warnings` and `cargo test`); nothing has run with the profile of a real machine.
+
 - **Every code file carries the header of authorship with the mail of the author:** the name of the repository and the path of the file, the author with his mail and the licence; `tools/headers.py` writes it (`--write`) and `tools/ci_validate.py` fails on a code file without it.
 - **The validation of the repository refuses the address of a real machine of the workshop:** `tools/ci_validate.py` (the shared copy) fails when a tracked file holds it and asks for an address of the documentation range (192.0.2.0/24).
 - **A result that cannot be written ends with the exit code 2:** an error writing the result (a full disk, a closed pipe) was ignored and the program ended with 0 and a JSON cut short; every write and the flush at the end are now checked.

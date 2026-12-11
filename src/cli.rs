@@ -20,6 +20,7 @@ eh3d-manufacturing-profile [--config FILE] <command>
 
   check <profile.json>                     list what is wrong: numbers without a unit, bad limits, conflicting tools, restrictions without a source
   hash <profile.json>                      print the SHA-256 that cites the content of the profile
+  diff <old.json> <new.json>               tell what changed between two versions of a profile: limits tighter, looser, added or removed, tools and sources
   verify <profile.json> <measurements.json>
                                            compare the measurements of a design (a JSON object of quantity to number) with the limits;
                                            the profile is checked first and nothing is compared while it has findings
@@ -184,6 +185,26 @@ fn dispatch(args: &[String], out: &mut dyn Write) -> Result<i32, Option<MproErro
             let profile = load(&args[1])?;
             let _ = writeln!(out, "{}", profile.hash());
             Ok(0)
+        }
+        ["diff", _, _] => {
+            let (old, new) = (load(&args[1])?, load(&args[2])?);
+            let changes = crate::diff::diff(&old, &new);
+            for c in &changes {
+                let _ = writeln!(out, "{}", one_line(&c.explanation()));
+            }
+            let loosened = crate::diff::loosened(&changes);
+            let _ = writeln!(
+                out,
+                "# {} changes, {} hold a design to less than before",
+                changes.len(),
+                loosened
+            );
+            let failed = if config.diff_fail_only_on_loosened {
+                loosened > 0
+            } else {
+                !changes.is_empty()
+            };
+            Ok(if failed { 1 } else { 0 })
         }
         ["verify", _, _] => {
             let profile = load(&args[1])?;
@@ -528,6 +549,20 @@ mod tests {
 mod output_and_input_tests {
     use super::*;
 
+    const GOOD: &str = r#"{"name":"Board house","kind":"supplier","source":"price list",
+        "limits":{"min_track_mm":{"value":0.15,"remedy":"widen the tracks"}}}"#;
+
+    fn call(list: &[&str]) -> (i32, String, String) {
+        let args: Vec<String> = list.iter().map(|s| s.to_string()).collect();
+        let (mut out, mut err) = (Vec::new(), Vec::new());
+        let code = run(&args, &mut out, &mut err);
+        (
+            code,
+            String::from_utf8(out).unwrap(),
+            String::from_utf8(err).unwrap(),
+        )
+    }
+
     /// A writer whose writes fail, as a full disk or a closed pipe.
     struct Broken;
 
@@ -613,5 +648,68 @@ mod output_and_input_tests {
         assert!(read_text(&file, 99).is_err());
         assert_eq!(read_text(&file, 100).unwrap().len(), 100);
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    fn two_files(old: &str, new: &str) -> (tempfile::TempDir, String, String) {
+        let work = tempfile::tempdir().unwrap();
+        let (a, b) = (work.path().join("a.json"), work.path().join("b.json"));
+        fs::write(&a, old).unwrap();
+        fs::write(&b, new).unwrap();
+        let (a, b) = (
+            a.to_str().unwrap().to_string(),
+            b.to_str().unwrap().to_string(),
+        );
+        (work, a, b)
+    }
+
+    #[test]
+    fn diff_tells_the_changes_and_fails_on_any_difference_by_default() {
+        let tighter = GOOD.replace("0.15", "0.2");
+        let (_work, a, b) = two_files(GOOD, &tighter);
+        let (code, text, _) = call(&["diff", &a, &b]);
+        assert_eq!(code, 1, "{text}");
+        assert!(
+            text.contains("tighter [min_track_mm]: 0.15 -> 0.2"),
+            "{text}"
+        );
+        assert!(text.contains("# 1 changes, 0 hold"), "{text}");
+        let (code, text, _) = call(&["diff", &a, &a]);
+        assert_eq!(code, 0, "{text}");
+        assert!(text.contains("# 0 changes"), "{text}");
+    }
+
+    #[test]
+    fn diff_can_fail_only_when_a_change_loosens() {
+        let tighter = GOOD.replace("0.15", "0.2");
+        let looser = GOOD.replace("0.15", "0.1");
+        let cfg = tempfile::tempdir().unwrap();
+        let cfg_path = cfg.path().join("c.cfg");
+        fs::write(&cfg_path, "diff_fail_only_on_loosened = on\n").unwrap();
+        let cfg_path = cfg_path.to_str().unwrap();
+        let (_w1, a, b) = two_files(GOOD, &tighter);
+        assert_eq!(call(&["--config", cfg_path, "diff", &a, &b]).0, 0);
+        let (_w2, a, b) = two_files(GOOD, &looser);
+        let (code, text, _) = call(&["--config", cfg_path, "diff", &a, &b]);
+        assert_eq!(code, 1, "{text}");
+        assert!(text.contains("looser"), "{text}");
+    }
+
+    #[test]
+    fn diff_with_a_broken_file_or_missing_argument_exits_2() {
+        let (_work, a, b) = two_files(GOOD, "{");
+        assert_eq!(call(&["diff", &a, &b]).0, 2);
+        assert_eq!(call(&["diff", &a]).0, 2);
+        assert_eq!(call(&["diff", &a, "no-such-file.json"]).0, 2);
+    }
+
+    #[test]
+    fn a_name_with_a_line_break_cannot_forge_a_line_of_the_difference() {
+        let forged =
+            r#"{"name":"A\nchanged [x]: forged","kind":"supplier","source":"s","limits":{}}"#;
+        let plain = r#"{"name":"A","kind":"supplier","source":"s","limits":{}}"#;
+        let (_work, a, b) = two_files(plain, forged);
+        let (code, text, _) = call(&["diff", &a, &b]);
+        assert_eq!(code, 1);
+        assert_eq!(text.lines().count(), 2, "{text}");
     }
 }

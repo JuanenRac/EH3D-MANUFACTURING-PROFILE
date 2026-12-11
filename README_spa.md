@@ -46,14 +46,14 @@ Cada línea es una parte de este repositorio y la luz dice hasta dónde llega ho
 | Área | Estado | Qué significa aquí |
 |---|---|---|
 | Comprobaciones del repositorio | 🟡 | La comprobación del repositorio, la de las imágenes y las 68 pruebas de la base se ejecutan en el CI y pasan. |
-| Pruebas | 🟡 | Las 78 pruebas del código Rust y las 68 de la base pasan en un ordenador. Usan solo datos hechos por las propias pruebas. |
+| Pruebas | 🟡 | Las 94 pruebas del código Rust y las 68 de la base pasan en un ordenador. Usan solo datos hechos por las propias pruebas. |
 | Hardware real | 🟠 | No se ha ejecutado en ninguna máquina ni placa: nada de aquí se ha probado en hardware. |
 | Función planificada | 🟠 | Escrito: el perfil con unidades en cada nombre, la tabla de herramientas, las restricciones de proveedor con su fuente, el hash que cita un perfil y la explicación de una infracción. Sin escribir: la correspondencia con los ficheros de máquina del servidor y del gestor de herramientas. |
 | Requisitos | 🟠 | 5 de los 6 requisitos están en prototipo; la correspondencia con los ficheros de máquina (MPRO-002) solo está planificada. Ninguno está validado. |
 
 ## 🎯 Resumen
 
-* **Lo que existe:** una biblioteca y una línea de comandos, sin ventana, que leen un perfil JSON, lo comprueban (`check`), muestran su hash (`hash`) y comparan con él las medidas de un diseño (`verify`). **Planificado:** la lectura de los ficheros de máquina del servidor y del gestor de herramientas, el enlace con el verificador y un tipo de tarea del servidor.
+* **Lo que existe:** una biblioteca y una línea de comandos, sin ventana, que leen un perfil JSON, lo comprueban (`check`), muestran su hash (`hash`) y comparan con él las medidas de un diseño (`verify`). También dice qué cambió entre dos versiones de un perfil (`diff`): qué límites se estrecharon, se aflojaron, se añadieron o se quitaron. **Planificado:** la lectura de los ficheros de máquina del servidor y del gestor de herramientas, el enlace con el verificador y un tipo de tarea del servidor.
 
 ## 🧩 Papel en EH3D
 

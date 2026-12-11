@@ -2,7 +2,7 @@
 
 This register is the single source of the state of each capability: `STATUS.md` and the README files cite it and never state a state that it does not. A state is one of `planned`, `prototype`, `implemented` and `validated`. `validated` means that a person has run the capability on a real machine and the evidence of the manifest says `bench` or `field`; nothing here is validated, because nothing of this program has been run with the profile of a real machine or a real supplier.
 
-The register has 21 requirements: 15 implemented, 5 prototype, 1 planned and 0 validated. By progress: 15 done, 5 partial, 1 pending and 0 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
+The register has 22 requirements: 15 implemented, 6 prototype, 1 planned and 0 validated. By progress: 15 done, 6 partial, 1 pending and 0 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
 
 ## How to read the register
 
@@ -50,3 +50,4 @@ The check is `tests/reqs.rs`: it reads this table, finds each test and fails whe
 | MPRO-019 | A settings file makes unknown measurements an error. | implemented | done | host-test | `src/cli::a_settings_file_makes_unknown_measurements_an_error` | - |
 | MPRO-020 | The defaults are conservative and a bad line of the settings is refused. | implemented | done | host-test | `src/config::lines_change_values_and_bad_lines_are_refused` | - |
 | MPRO-021 | A limit of zero bytes and a unit written twice are refused. | implemented | done | host-test | `src/config::a_limit_of_zero_bytes_and_a_unit_written_twice_are_refused` | - |
+| MPRO-022 | Tell what changed between two versions of a profile and which changes hold a design to less. | prototype | partial | host-test | `src/diff::a_minimum_that_goes_down_and_a_maximum_that_goes_up_are_looser` | The `diff` command classifies each limit as tighter, looser, added or removed and lists the changes of the tools and the sources; a limit that cannot be classified counts as loosening. It does not decide that a change is allowed, and nothing cites a version yet. |

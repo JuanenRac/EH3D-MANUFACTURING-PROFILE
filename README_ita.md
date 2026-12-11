@@ -46,14 +46,14 @@ Ogni riga è una parte di questo repository e il semaforo dice a che punto è og
 | Area | Stato | Cosa significa qui |
 |---|---|---|
 | Controlli del repository | 🟡 | Il controllo del repository, quello delle immagini e i 68 test della base girano nella CI e passano. |
-| Test | 🟡 | I 78 test del codice Rust e i 68 della base passano su un computer. Usano solo dati prodotti dai test stessi. |
+| Test | 🟡 | I 94 test del codice Rust e i 68 della base passano su un computer. Usano solo dati prodotti dai test stessi. |
 | Hardware reale | 🟠 | Non eseguito su nessuna macchina né scheda: nulla qui è stato provato su hardware. |
 | Funzione pianificata | 🟠 | Scritto: il profilo con unità in ogni nome, la tabella utensili, le restrizioni del fornitore con la loro fonte, l'hash che cita un profilo e la spiegazione di una violazione. Non scritto: la corrispondenza con i file macchina del server e del gestore utensili. |
 | Requisiti | 🟠 | 5 dei 6 requisiti sono a livello di prototipo; la corrispondenza con i file macchina (MPRO-002) è solo pianificata. Nessuno è validato. |
 
 ## 🎯 Panoramica
 
-* **Cosa esiste:** una libreria e una riga di comando, senza finestra, che leggono un profilo JSON, lo controllano (`check`), ne mostrano l'hash (`hash`) e confrontano con esso le misure di un progetto (`verify`). **Pianificato:** la lettura dei file macchina del server e del gestore utensili, il collegamento con il verificatore e un tipo di attività del server.
+* **Cosa esiste:** una libreria e una riga di comando, senza finestra, che leggono un profilo JSON, lo controllano (`check`), ne mostrano l'hash (`hash`) e confrontano con esso le misure di un progetto (`verify`). Dice anche cosa è cambiato tra due versioni di un profilo (`diff`): quali limiti sono diventati più stretti, più larghi, aggiunti o rimossi. **Pianificato:** la lettura dei file macchina del server e del gestore utensili, il collegamento con il verificatore e un tipo di attività del server.
 
 ## 🧩 Ruolo in EH3D
 
