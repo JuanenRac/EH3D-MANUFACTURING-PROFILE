@@ -17,6 +17,10 @@ name = "eh3d-manufacturing-profile"
 path = "src/main.rs"
 
 [dependencies]
+# the scaffold of a command: the checked output, the text on one line and the bounded read of a file (EH3D-COMMON, built next to this repository)
+eh3d-cli-kit = { version = ">=0.0.1", path = "../EH3D-COMMON/crates/cli-kit" }
+# eh3d-safepath: the codes of the bounded read (EH3D-COMMON)
+eh3d-safepath = { version = ">=0.0.1", path = "../EH3D-COMMON/crates/safepath" }
 # sha2: the SHA-256 that cites a profile by its content
 sha2 = "0.10"
 # serde / serde_json: profiles are plain JSON
