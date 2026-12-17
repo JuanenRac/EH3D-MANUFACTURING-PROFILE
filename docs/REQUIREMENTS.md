@@ -2,7 +2,7 @@
 
 This register is the single source of the state of each capability: `STATUS.md` and the README files cite it and never state a state that it does not. A state is one of `planned`, `prototype`, `implemented` and `validated`. `validated` means that a person has run the capability on a real machine and the evidence of the manifest says `bench` or `field`; nothing here is validated, because nothing of this program has been run with the profile of a real machine or a real supplier.
 
-The register has 22 requirements: 15 implemented, 6 prototype, 1 planned and 0 validated. By progress: 15 done, 6 partial, 1 pending and 0 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
+The register has 22 requirements: 15 implemented, 7 prototype, 0 planned and 0 validated. By progress: 15 done, 7 partial, 0 pending and 0 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
 
 ## How to read the register
 
@@ -20,7 +20,7 @@ The check is `tests/reqs.rs`: it reads this table, finds each test and fails whe
 | ID | Requirement | State | Progress | Evidence | Test | Limits |
 |---|---|---|---|---|---|---|
 | MPRO-001 | Profile data model with the unit in the name of every limit. | prototype | partial | host-test | `src/profile::a_limit_without_a_unit_or_a_bound_prefix_is_flagged` | A limit is named `min_` or `max_` plus a quantity that ends in a unit from the settings, and a number with another name is an error when reading; the units are those of the settings, not a catalogue. |
-| MPRO-002 | Map the machine files used by the server to profiles. | planned | pending | none | `planned:machine_files::a_machine_file_of_the_server_round_trips_through_a_profile` | Not written: the machine files of the server and of the tool manager have not been read yet. |
+| MPRO-002 | Map the machine files used by the server to profiles. | prototype | partial | host-test | `src/machine_file::a_machine_file_of_the_server_round_trips_through_a_profile` | Only the plugins `cnc` and `laser` are mapped, from the settings that the documentation of the server gives; the settings that are not limits are listed, and no machine file of a running server or of the tool manager has been read. |
 | MPRO-003 | The tool table is consistent with the tool manager. | prototype | partial | host-test | `src/profile::two_definitions_of_a_tool_with_different_data_conflict` | It finds the same tool number defined twice with different data inside the profile; the comparison with the tool manager itself is not written. |
 | MPRO-004 | Supplier restrictions name their source. | prototype | partial | host-test | `src/profile::a_restriction_of_a_supplier_names_its_source` | A restriction without a source is flagged (a setting can switch the rule off); whether the source is real cannot be known. |
 | MPRO-005 | Versioned profiles cited by hash. | prototype | partial | host-test | `src/profile::the_same_content_has_the_same_hash_and_a_change_changes_it` | The hash is the SHA-256 of the canonical JSON of the content; versions and the way records cite a hash are not written. |

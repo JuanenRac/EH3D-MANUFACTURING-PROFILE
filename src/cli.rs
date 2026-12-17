@@ -21,6 +21,8 @@ eh3d-manufacturing-profile [--config FILE] <command>
   check <profile.json>                     list what is wrong: numbers without a unit, bad limits, conflicting tools, restrictions without a source
   hash <profile.json>                      print the SHA-256 that cites the content of the profile
   diff <old.json> <new.json>               tell what changed between two versions of a profile: limits tighter, looser, added or removed, tools and sources
+  from-machine <machine.json>              make the profile of a machine file of the server (the body of POST /work/machines of a cnc or laser machine);
+                                           the profile is printed as JSON and the settings that are not limits are told on the error output
   verify <profile.json> <measurements.json>
                                            compare the measurements of a design (a JSON object of quantity to number) with the limits;
                                            the profile is checked first and nothing is compared while it has findings
@@ -132,7 +134,7 @@ impl Write for CheckedOut<'_> {
 
 /// The command line itself; what it prints goes through [`CheckedOut`].
 fn run_unchecked(args: &[String], out: &mut dyn Write, err: &mut dyn Write) -> i32 {
-    match dispatch(args, out) {
+    match dispatch(args, out, err) {
         Ok(code) => code,
         Err(None) => {
             let _ = err.write_all(USAGE.as_bytes());
@@ -157,7 +159,11 @@ fn print_findings(out: &mut dyn Write, findings: &[crate::profile::Finding]) {
     }
 }
 
-fn dispatch(args: &[String], out: &mut dyn Write) -> Result<i32, Option<MproError>> {
+fn dispatch(
+    args: &[String],
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> Result<i32, Option<MproError>> {
     let mut args = args.to_vec();
     let mut config = Config::default();
     if args.first().map(String::as_str) == Some("--config") {
@@ -205,6 +211,22 @@ fn dispatch(args: &[String], out: &mut dyn Write) -> Result<i32, Option<MproErro
                 !changes.is_empty()
             };
             Ok(if failed { 1 } else { 0 })
+        }
+        ["from-machine", _] => {
+            let text = read_text(Path::new(&args[1]), config.max_file_bytes).map_err(Some)?;
+            let made = crate::machine_file::from_machine_file(&text).map_err(Some)?;
+            let json = serde_json::to_string_pretty(&made.profile)
+                .map_err(|e| Some(MproError::BadJson(e.to_string())))?;
+            let _ = writeln!(out, "{json}");
+            if !made.not_mapped.is_empty() {
+                let _ = writeln!(
+                    err,
+                    "# {} settings are not limits and are not in the profile: {}",
+                    made.not_mapped.len(),
+                    one_line(&made.not_mapped.join(", "))
+                );
+            }
+            Ok(0)
         }
         ["verify", _, _] => {
             let profile = load(&args[1])?;
@@ -711,5 +733,43 @@ mod output_and_input_tests {
         let (code, text, _) = call(&["diff", &a, &b]);
         assert_eq!(code, 1);
         assert_eq!(text.lines().count(), 2, "{text}");
+    }
+
+    #[test]
+    fn from_machine_prints_a_profile_that_checks_clean_and_tells_what_is_not_a_limit() {
+        let work = tempfile::tempdir().unwrap();
+        let file = work.path().join("machine.json");
+        fs::write(
+            &file,
+            r#"{"id":"mill","name":"Mill","plugin":"cnc","settings":{"travel_x_mm":300,"latch_on_stop":true}}"#,
+        )
+        .unwrap();
+        let file = file.to_str().unwrap();
+        let (code, text, err) = call(&["from-machine", file]);
+        assert_eq!(code, 0, "{err}");
+        assert!(err.contains("latch_on_stop"), "{err}");
+        let profile = work.path().join("profile.json");
+        fs::write(&profile, &text).unwrap();
+        let (code, out, _) = call(&["check", profile.to_str().unwrap()]);
+        assert_eq!(code, 0, "{out}");
+        let (code, out, _) = call(&["verify", profile.to_str().unwrap(), &{
+            let m = work.path().join("m.json");
+            fs::write(&m, r#"{"travel_x_mm":350}"#).unwrap();
+            m.to_str().unwrap().to_string()
+        }]);
+        assert_eq!(code, 1, "{out}");
+        assert!(out.contains("max_travel_x_mm"), "{out}");
+    }
+
+    #[test]
+    fn from_machine_with_an_unmapped_plugin_or_a_missing_file_exits_2() {
+        let work = tempfile::tempdir().unwrap();
+        let file = work.path().join("machine.json");
+        fs::write(&file, r#"{"name":"P","plugin":"pnp","settings":{}}"#).unwrap();
+        let (code, _, err) = call(&["from-machine", file.to_str().unwrap()]);
+        assert_eq!(code, 2);
+        assert!(err.contains("pnp"), "{err}");
+        assert_eq!(call(&["from-machine", "no-such-file.json"]).0, 2);
+        assert_eq!(call(&["from-machine"]).0, 2);
     }
 }

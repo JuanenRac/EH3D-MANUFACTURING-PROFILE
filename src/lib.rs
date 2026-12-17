@@ -19,6 +19,7 @@ pub mod cli;
 pub mod config;
 pub mod diff;
 pub mod error;
+pub mod machine_file;
 pub mod profile;
 
 pub use error::MproError;

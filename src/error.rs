@@ -36,6 +36,12 @@ pub enum MproError {
     /// The profile is not valid JSON of the expected shape.
     #[error("the profile cannot be read: {0}")]
     BadJson(String),
+    /// A machine file of the server is not the body of `POST /work/machines`, or a setting that is a limit is not a finite number.
+    #[error("the machine file cannot be read: {0}")]
+    BadMachineFile(String),
+    /// A machine file of a plugin that has no mapping to a profile.
+    #[error("the plugin `{0}` has no mapping to a profile (only cnc and laser have)")]
+    UnsupportedPlugin(String),
     /// A measurement is not a finite number, so it cannot be compared with a limit.
     #[error("the measurement `{0}` is not a finite number")]
     NonFiniteMeasurement(String),

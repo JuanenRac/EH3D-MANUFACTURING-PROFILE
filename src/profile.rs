@@ -70,7 +70,7 @@ pub struct Profile {
 }
 
 /// A JSON object read as a map that refuses a key written twice: without this the last one would silently take the place of the others.
-fn unique_map<'de, D, V>(deserializer: D) -> Result<BTreeMap<String, V>, D::Error>
+pub(crate) fn unique_map<'de, D, V>(deserializer: D) -> Result<BTreeMap<String, V>, D::Error>
 where
     D: serde::Deserializer<'de>,
     V: Deserialize<'de>,

@@ -6,7 +6,7 @@ EH3D-MANUFACTURING-PROFILE is early code on a computer: a Rust library and a com
 
 ## Capabilities
 
-The official state of each capability is in `REQUIREMENTS.md`. The register has 22 requirements: 15 implemented, 6 prototype, 1 planned and 0 validated. By progress: 15 done, 6 partial, 1 pending and 0 blocked. This page never states a state that `REQUIREMENTS.md` does not.
+The official state of each capability is in `REQUIREMENTS.md`. The register has 22 requirements: 15 implemented, 7 prototype, 0 planned and 0 validated. By progress: 15 done, 7 partial, 0 pending and 0 blocked. This page never states a state that `REQUIREMENTS.md` does not.
 
 ## Open questions
 
@@ -21,6 +21,6 @@ The official state of each capability is in `REQUIREMENTS.md`. The register has 
 
 ## Known technical debt and omitted tests
 
-* 94 tests of the Rust code (nine of them keep this register true) and the 68 of the base (65 of them test the shared tools of the base); the Rust tests build their own profiles and never touch real data.
+* 104 tests of the Rust code (nine of them keep this register true) and the 68 of the base (65 of them test the shared tools of the base); the Rust tests build their own profiles and never touch real data.
 * Not tested: very large profiles.
 * `cargo deny` is not run yet.
