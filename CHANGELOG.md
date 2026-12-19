@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- The third-party notices list every dependency of this version again.
+
+- **The lints are the same block in every Rust repository of the suite:** `[workspace.lints.rust]` refuses unsafe code and `[workspace.lints.clippy]` denies the default groups plus `dbg_macro`, `todo` and `unimplemented`; every package takes the block with `[lints] workspace = true`.
+
+- **The checked output, the text of a file printed on one line and the bounded read of an input file come from the shared command kit:** `eh3d-cli-kit` of EH3D-COMMON holds what the command line carried as its own copy; the exit codes are the convention of the whole suite and do not change: 0 done, 1 a check that did not pass, 2 a wrong use or an input that cannot be used.
+
 - **No workflow runs on a timer any more:** the scheduled triggers (and the notice sent to the central dashboard, where there was one) are removed, so GitHub Actions only works on the software of this repository when it changes or when a person starts it.
 
 - **The machine files of the server become profiles (cnc and laser):** the new command `from-machine <machine.json>` reads the body of `POST /work/machines` of a `cnc` or `laser` machine and prints a machine profile whose limits are the settings that bound a job (the travels or the bed, the feeds, the power, the turns of the spindle), each named after its setting with its unit and with the setting as its source; the settings that are not limits (the connection, the latch of an emergency stop) are told on the error output, a plugin without a mapping and a mapped setting that is not a finite number are refused with the exit code 2, and `machine_file::settings_of` gives the settings back. 10 new tests; nothing has been read from a running server.
