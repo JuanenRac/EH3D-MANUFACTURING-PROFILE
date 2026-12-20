@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- The README now starts with the name and e-mail of the author.
+
 ## [0.0.9] - The profile of a cnc or laser machine is made from its machine file of the server
 
 - The third-party notices list every dependency of this version again.
