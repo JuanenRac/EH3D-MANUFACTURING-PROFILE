@@ -18,7 +18,7 @@ The manager of manufacturing profiles: the capabilities of the machinery of a wo
 
 * It is not a machine controller and never starts motion.
 * The limits it stores are inputs for checks; the limits, interlocks and emergency stop of the machine stay authoritative.
-* It does not read the machine files of the server or the tool manager yet (see `REQUIREMENTS.md`).
+* It maps the machine file of a `cnc` or `laser` machine of the server (`from-machine`), but does not read the machine files of the other plugins or of the tool manager yet (see `REQUIREMENTS.md`).
 * It publishes no proprietary supplier data without permission.
 * It does not claim that anything was proven with a real machine: the evidence of every capability is `host-test`.
 

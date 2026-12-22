@@ -6,6 +6,8 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- The documents no longer say that the machine files of the server are not read: `from-machine` maps those of a `cnc` or `laser` machine; the summary of the requirements in the eight READMEs gives the numbers of the register.
+
 - The README now starts with the name and e-mail of the author.
 
 ## [0.0.9] - The profile of a cnc or laser machine is made from its machine file of the server

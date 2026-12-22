@@ -25,7 +25,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Verifica di onestà - cosa funziona oggi:** una libreria Rust e una riga di comando che leggono un profilo JSON i cui limiti portano sempre la loro unità, trovano ciò che non va (numeri senza unità, limiti errati, utensili definiti in conflitto, restrizioni senza fonte), lo citano con lo SHA-256 del suo contenuto e confrontano le misure di un progetto con i suoi limiti, indicando il limite, la fonte e il rimedio. Tutto è stato eseguito solo su dati prodotti dai propri test. Non esistono: la lettura dei file macchina usati dal server e dal gestore utensili e il collegamento con il verificatore.
+**Verifica di onestà - cosa funziona oggi:** una libreria Rust e una riga di comando che leggono un profilo JSON i cui limiti portano sempre la loro unità, trovano ciò che non va (numeri senza unità, limiti errati, utensili definiti in conflitto, restrizioni senza fonte), lo citano con lo SHA-256 del suo contenuto e confrontano le misure di un progetto con i suoi limiti, indicando il limite, la fonte e il rimedio. Tutto è stato eseguito solo su dati prodotti dai propri test. `from-machine` trasforma il file macchina di una macchina `cnc` o `laser` del server in un profilo macchina; non è stato letto nulla da un server in funzione. Non esistono: la lettura dei file macchina degli altri plugin e del gestore utensili.
 
 ---
 
@@ -54,12 +54,12 @@ Ogni riga è una parte di questo repository e il semaforo dice a che punto è og
 | Controlli del repository | 🟡 | Il controllo del repository, quello delle immagini e i 68 test della base girano nella CI e passano. |
 | Test | 🟡 | I 104 test del codice Rust e i 68 della base passano su un computer. Usano solo dati prodotti dai test stessi. |
 | Hardware reale | 🟠 | Non eseguito su nessuna macchina né scheda: nulla qui è stato provato su hardware. |
-| Funzione pianificata | 🟠 | Scritto: il profilo con unità in ogni nome, la tabella utensili, le restrizioni del fornitore con la loro fonte, l'hash che cita un profilo e la spiegazione di una violazione. Non scritto: la corrispondenza con i file macchina del server e del gestore utensili. |
-| Requisiti | 🟠 | 5 dei 6 requisiti sono a livello di prototipo; la corrispondenza con i file macchina (MPRO-002) è solo pianificata. Nessuno è validato. |
+| Funzione pianificata | 🟠 | Scritto: il profilo con unità in ogni nome, la tabella utensili, le restrizioni del fornitore con la loro fonte, l'hash che cita un profilo e la spiegazione di una violazione. Il file macchina di una macchina `cnc` o `laser` del server è trasformato in un profilo (`from-machine`). Non scritto: la corrispondenza con i file macchina degli altri plugin e del gestore utensili. |
+| Requisiti | 🟠 | Dei 22 requisiti, 15 sono implementati e 7 a livello di prototipo; nessuno è validato e tutto è stato eseguito solo su dati prodotti dai test. |
 
 ## 🎯 Panoramica
 
-* **Cosa esiste:** una libreria e una riga di comando, senza finestra, che leggono un profilo JSON, lo controllano (`check`), ne mostrano l'hash (`hash`) e confrontano con esso le misure di un progetto (`verify`). Dice anche cosa è cambiato tra due versioni di un profilo (`diff`): quali limiti sono diventati più stretti, più larghi, aggiunti o rimossi. **Pianificato:** la lettura dei file macchina del server e del gestore utensili, il collegamento con il verificatore e un tipo di attività del server.
+* **Cosa esiste:** una libreria e una riga di comando, senza finestra, che leggono un profilo JSON, lo controllano (`check`), ne mostrano l'hash (`hash`) e confrontano con esso le misure di un progetto (`verify`). Dice anche cosa è cambiato tra due versioni di un profilo (`diff`): quali limiti sono diventati più stretti, più larghi, aggiunti o rimossi. `from-machine` crea il profilo di una macchina `cnc` o `laser` dal suo file macchina del server. **Pianificato:** la lettura dei file macchina degli altri plugin e del gestore utensili, e un tipo di attività del server.
 
 ## 🧩 Ruolo in EH3D
 
@@ -131,7 +131,7 @@ EH3D-MANUFACTURING-PROFILE/
 
 **Limiti noti oggi**
 
-* Codice iniziale: eseguito solo su dati dei propri test; i file macchina del server e del gestore utensili non vengono ancora letti.
+* Codice iniziale: eseguito solo su dati dei propri test; i file macchina degli altri plugin e del gestore utensili non vengono ancora letti, e non è stato letto nulla da un server in funzione.
 
 **Prossimi passi**
 

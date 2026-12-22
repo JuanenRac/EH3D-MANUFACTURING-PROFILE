@@ -25,7 +25,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Vérification d'honnêteté - ce qui tourne aujourd'hui :** une bibliothèque Rust et une ligne de commande qui lisent un profil JSON dont les limites portent toujours leur unité, trouvent ce qui ne va pas (nombres sans unité, limites incorrectes, outils définis en conflit, restrictions sans source), le citent par le SHA-256 de son contenu et comparent les mesures d'une conception à ses limites en nommant la limite, la source et le remède. Tout n'a tourné que sur des données faites par ses propres tests. N'existent pas : la lecture des fichiers de machine qu'utilisent le serveur et le gestionnaire d'outils, et le lien avec le vérificateur.
+**Vérification d'honnêteté - ce qui tourne aujourd'hui :** une bibliothèque Rust et une ligne de commande qui lisent un profil JSON dont les limites portent toujours leur unité, trouvent ce qui ne va pas (nombres sans unité, limites incorrectes, outils définis en conflit, restrictions sans source), le citent par le SHA-256 de son contenu et comparent les mesures d'une conception à ses limites en nommant la limite, la source et le remède. Tout n'a tourné que sur des données faites par ses propres tests. `from-machine` transforme le fichier de machine d'une machine `cnc` ou `laser` du serveur en profil de machine ; rien n'a été lu sur un serveur en marche. N'existent pas : la lecture des fichiers de machine des autres greffons et du gestionnaire d'outils.
 
 ---
 
@@ -54,12 +54,12 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 | Contrôles du dépôt | 🟡 | Le contrôle du dépôt, celui des images et les 68 tests de la base tournent dans la CI et réussissent. |
 | Tests | 🟡 | Les 104 tests du code Rust et les 68 de la base réussissent sur un ordinateur. Ils n'utilisent que des données faites par les tests eux-mêmes. |
 | Matériel réel | 🟠 | Non exécuté sur une machine ni une carte : rien ici n'a été essayé sur du matériel. |
-| Fonction prévue | 🟠 | Écrit : le profil avec des unités dans chaque nom, la table d'outils, les restrictions de fournisseur avec leur source, le hash qui cite un profil et l'explication d'une violation. Non écrit : la correspondance avec les fichiers de machine du serveur et du gestionnaire d'outils. |
-| Exigences | 🟠 | 5 des 6 exigences sont au stade de prototype ; la correspondance avec les fichiers de machine (MPRO-002) est seulement prévue. Aucune n'est validée. |
+| Fonction prévue | 🟠 | Écrit : le profil avec des unités dans chaque nom, la table d'outils, les restrictions de fournisseur avec leur source, le hash qui cite un profil et l'explication d'une violation. Le fichier de machine d'une machine `cnc` ou `laser` du serveur est transformé en profil (`from-machine`). Non écrit : la correspondance avec les fichiers de machine des autres greffons et du gestionnaire d'outils. |
+| Exigences | 🟠 | Sur les 22 exigences, 15 sont mises en œuvre et 7 sont au stade de prototype ; aucune n'est validée, et tout n'a tourné que sur des données faites par les tests. |
 
 ## 🎯 Présentation
 
-* **Ce qui existe :** une bibliothèque et une ligne de commande, sans fenêtre, qui lisent un profil JSON, le contrôlent (`check`), affichent son hash (`hash`) et comparent avec lui les mesures d'une conception (`verify`). Elle dit aussi ce qui a changé entre deux versions d'un profil (`diff`) : quelles limites sont devenues plus strictes, plus larges, ajoutées ou supprimées. **Prévu :** la lecture des fichiers de machine du serveur et du gestionnaire d'outils, le lien avec le vérificateur et un type de tâche du serveur.
+* **Ce qui existe :** une bibliothèque et une ligne de commande, sans fenêtre, qui lisent un profil JSON, le contrôlent (`check`), affichent son hash (`hash`) et comparent avec lui les mesures d'une conception (`verify`). Elle dit aussi ce qui a changé entre deux versions d'un profil (`diff`) : quelles limites sont devenues plus strictes, plus larges, ajoutées ou supprimées. `from-machine` crée le profil d'une machine `cnc` ou `laser` à partir de son fichier de machine du serveur. **Prévu :** la lecture des fichiers de machine des autres greffons et du gestionnaire d'outils, et un type de tâche du serveur.
 
 ## 🧩 Rôle dans EH3D
 
@@ -131,7 +131,7 @@ EH3D-MANUFACTURING-PROFILE/
 
 **Limites connues aujourd'hui**
 
-* Code initial : n'a tourné que sur des données de ses propres tests ; les fichiers de machine du serveur et du gestionnaire d'outils ne sont pas encore lus.
+* Code initial : n'a tourné que sur des données de ses propres tests ; les fichiers de machine des autres greffons et du gestionnaire d'outils ne sont pas encore lus, et rien n'a été lu sur un serveur en marche.
 
 **Ensuite**
 

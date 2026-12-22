@@ -25,7 +25,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Comprobación de honestidad - lo que se ejecuta hoy:** una biblioteca de Rust y una línea de comandos que leen un perfil JSON cuyos límites llevan siempre su unidad, encuentran lo que está mal (números sin unidad, límites incorrectos, herramientas definidas con conflicto, restricciones sin fuente), lo citan por el SHA-256 de su contenido y comparan las medidas de un diseño con sus límites, nombrando el límite, la fuente y el remedio. Todo se ha ejecutado solo con datos hechos por sus propias pruebas. Lo que no existe: la lectura de los ficheros de máquina que usan el servidor y el gestor de herramientas, y el enlace con el verificador.
+**Comprobación de honestidad - lo que se ejecuta hoy:** una biblioteca de Rust y una línea de comandos que leen un perfil JSON cuyos límites llevan siempre su unidad, encuentran lo que está mal (números sin unidad, límites incorrectos, herramientas definidas con conflicto, restricciones sin fuente), lo citan por el SHA-256 de su contenido y comparan las medidas de un diseño con sus límites, nombrando el límite, la fuente y el remedio. Todo se ha ejecutado solo con datos hechos por sus propias pruebas. `from-machine` convierte el fichero de máquina de una máquina `cnc` o `laser` del servidor en un perfil de máquina; no se ha leído nada de un servidor en marcha. Lo que no existe: la lectura de los ficheros de máquina de los demás complementos y del gestor de herramientas.
 
 ---
 
@@ -54,12 +54,12 @@ Cada línea es una parte de este repositorio y la luz dice hasta dónde llega ho
 | Comprobaciones del repositorio | 🟡 | La comprobación del repositorio, la de las imágenes y las 68 pruebas de la base se ejecutan en el CI y pasan. |
 | Pruebas | 🟡 | Las 104 pruebas del código Rust y las 68 de la base pasan en un ordenador. Usan solo datos hechos por las propias pruebas. |
 | Hardware real | 🟠 | No se ha ejecutado en ninguna máquina ni placa: nada de aquí se ha probado en hardware. |
-| Función planificada | 🟠 | Escrito: el perfil con unidades en cada nombre, la tabla de herramientas, las restricciones de proveedor con su fuente, el hash que cita un perfil y la explicación de una infracción. Sin escribir: la correspondencia con los ficheros de máquina del servidor y del gestor de herramientas. |
-| Requisitos | 🟠 | 5 de los 6 requisitos están en prototipo; la correspondencia con los ficheros de máquina (MPRO-002) solo está planificada. Ninguno está validado. |
+| Función planificada | 🟠 | Escrito: el perfil con unidades en cada nombre, la tabla de herramientas, las restricciones de proveedor con su fuente, el hash que cita un perfil y la explicación de una infracción. El fichero de máquina de una máquina `cnc` o `laser` del servidor se convierte en un perfil (`from-machine`). Sin escribir: la correspondencia con los ficheros de máquina de los demás complementos y del gestor de herramientas. |
+| Requisitos | 🟠 | De los 22 requisitos, 15 están implementados y 7 en prototipo; ninguno está validado y todo solo se ha ejecutado con datos hechos por las pruebas. |
 
 ## 🎯 Resumen
 
-* **Lo que existe:** una biblioteca y una línea de comandos, sin ventana, que leen un perfil JSON, lo comprueban (`check`), muestran su hash (`hash`) y comparan con él las medidas de un diseño (`verify`). También dice qué cambió entre dos versiones de un perfil (`diff`): qué límites se estrecharon, se aflojaron, se añadieron o se quitaron. **Planificado:** la lectura de los ficheros de máquina del servidor y del gestor de herramientas, el enlace con el verificador y un tipo de tarea del servidor.
+* **Lo que existe:** una biblioteca y una línea de comandos, sin ventana, que leen un perfil JSON, lo comprueban (`check`), muestran su hash (`hash`) y comparan con él las medidas de un diseño (`verify`). También dice qué cambió entre dos versiones de un perfil (`diff`): qué límites se estrecharon, se aflojaron, se añadieron o se quitaron. `from-machine` crea el perfil de una máquina `cnc` o `laser` a partir de su fichero de máquina del servidor. **Planificado:** la lectura de los ficheros de máquina de los demás complementos y del gestor de herramientas, y un tipo de tarea del servidor.
 
 ## 🧩 Papel en EH3D
 
@@ -131,7 +131,7 @@ EH3D-MANUFACTURING-PROFILE/
 
 **Límites conocidos hoy**
 
-* Código inicial: solo se ha ejecutado con datos hechos por sus propias pruebas; aún no se leen los ficheros de máquina del servidor ni del gestor de herramientas.
+* Código inicial: solo se ha ejecutado con datos hechos por sus propias pruebas; aún no se leen los ficheros de máquina de los demás complementos ni del gestor de herramientas, y no se ha leído nada de un servidor en marcha.
 
 **Siguiente**
 
