@@ -6,6 +6,8 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- Documentation: the At a glance table and the tests badge count the Rust tests together with the base tests, the stack names Rust, and the quick start, testing and build sections describe the Rust code (including that EH3D-COMMON must be cloned beside the repository)
+
 - The documents no longer say that the machine files of the server are not read: `from-machine` maps those of a `cnc` or `laser` machine; the summary of the requirements in the eight READMEs gives the numbers of the register.
 
 - The README now starts with the name and e-mail of the author.
