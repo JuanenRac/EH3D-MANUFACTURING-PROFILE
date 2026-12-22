@@ -2,7 +2,7 @@
 
 ## Current state
 
-EH3D-MANUFACTURING-PROFILE is early code on a computer: a Rust library and a command line (`check`, `hash`, `verify`, `diff`) that read a JSON profile whose limits always carry their unit, check it, cite it by the SHA-256 of its content and compare the measurements of a design with its limits. All of it has run only on data made by its own tests. The mapping of the machine files of the server and of the tool manager is not written, nothing has been run with the profile of a real machine and no requirement is validated.
+EH3D-MANUFACTURING-PROFILE is early code on a computer: a Rust library and a command line (`check`, `hash`, `verify`, `diff`, `from-machine`) that read a JSON profile whose limits always carry their unit, check it, cite it by the SHA-256 of its content and compare the measurements of a design with its limits. All of it has run only on data made by its own tests. The machine file of a `cnc` or `laser` machine of the server is mapped to a profile (`from-machine`), but nothing was read from a running server and the mapping of the other plugins and of the tool manager is not written, nothing has been run with the profile of a real machine and no requirement is validated.
 
 ## Capabilities
 

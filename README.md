@@ -25,7 +25,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Honesty check - what actually runs today:** a Rust library and a command line that read a JSON profile whose limits always carry their unit, find what is wrong with it (numbers without a unit, bad limits, conflicting tool definitions, restrictions without a source), cite it by the SHA-256 of its content and compare the measurements of a design with its limits, naming the limit, the source and the remedy. All of it has run only on data made by its own tests. What does not exist: the reading of the machine files that the server and the tool manager use, and the link with the verifier.
+**Honesty check - what actually runs today:** a Rust library and a command line that read a JSON profile whose limits always carry their unit, find what is wrong with it (numbers without a unit, bad limits, conflicting tool definitions, restrictions without a source), cite it by the SHA-256 of its content and compare the measurements of a design with its limits, naming the limit, the source and the remedy. All of it has run only on data made by its own tests. `from-machine` turns the machine file of a `cnc` or `laser` machine of the server into a machine profile; nothing has been read from a running server. What does not exist: the reading of the machine files of the other plugins and of the tool manager.
 
 ---
 
@@ -54,12 +54,12 @@ Each line is one part of this repository and the light says how far it is today.
 | Repository checks | 🟡 | The repository check, the check of the pictures and the 68 tests of the base run in CI and pass. |
 | Tests | 🟡 | 104 tests of the Rust code and the 68 of the base pass on a computer. They use only data made by the tests themselves. |
 | Real hardware | 🟠 | Not run on any machine or board: nothing here has been tried on hardware. |
-| Planned function | 🟠 | Written: the profile with units in every name, the tool table, supplier restrictions with their source, the hash that cites a profile and the explanation of a violation. Not written: the mapping of the machine files of the server and of the tool manager. |
-| Requirements | 🟠 | 5 of the 6 requirements are at prototype; the mapping of the machine files (MPRO-002) is only planned. None is validated. |
+| Planned function | 🟠 | Written: the profile with units in every name, the tool table, supplier restrictions with their source, the hash that cites a profile and the explanation of a violation. The machine file of a `cnc` or `laser` machine of the server is mapped to a profile (`from-machine`). Not written: the mapping of the machine files of the other plugins and of the tool manager. |
+| Requirements | 🟠 | Of the 22 requirements, 15 are implemented and 7 are at prototype; none is validated, and everything has only run on data made by the tests. |
 
 ## 🎯 Overview
 
-* **What exists:** a library and a command line, without a window, that read a JSON profile, check it (`check`), print its hash (`hash`) and compare the measurements of a design with it (`verify`). It also tells what changed between two versions of a profile (`diff`): which limits became tighter, looser, added or removed. **Planned:** the reading of the machine files of the server and of the tool manager, the link with the verifier and a kind of server task.
+* **What exists:** a library and a command line, without a window, that read a JSON profile, check it (`check`), print its hash (`hash`) and compare the measurements of a design with it (`verify`). It also tells what changed between two versions of a profile (`diff`): which limits became tighter, looser, added or removed. `from-machine` makes the profile of a `cnc` or `laser` machine from its machine file of the server. **Planned:** the reading of the machine files of the other plugins and of the tool manager, and a kind of server task.
 
 ## 🧩 Role in EH3D
 
@@ -131,7 +131,7 @@ EH3D-MANUFACTURING-PROFILE/
 
 **Known limits today**
 
-* Early code: it has only run on data made by its own tests; the machine files of the server and of the tool manager are not read yet.
+* Early code: it has only run on data made by its own tests; the machine files of the other plugins and of the tool manager are not read yet, and nothing has been read from a running server.
 
 **Next**
 
