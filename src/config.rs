@@ -29,6 +29,8 @@ pub struct Config {
     pub tolerance_percent: f64,
     /// `diff` fails (exit 1) only when a change holds a design to less than before; off, any difference fails.
     pub diff_fail_only_on_loosened: bool,
+    /// A tool of the profile and the tool of the crib with its number are the same when their diameters differ by no more than this (0: the same number exactly).
+    pub tool_diameter_tolerance_mm: f64,
 }
 
 impl Default for Config {
@@ -46,6 +48,7 @@ impl Default for Config {
             check_before_verify: true,
             tolerance_percent: 0.0,
             diff_fail_only_on_loosened: false,
+            tool_diameter_tolerance_mm: 0.0,
         }
     }
 }
@@ -120,6 +123,13 @@ impl Config {
                 }
                 "diff_fail_only_on_loosened" => {
                     config.diff_fail_only_on_loosened = flag(value).ok_or_else(bad)?
+                }
+                "tool_diameter_tolerance_mm" => {
+                    let n: f64 = value.parse().map_err(|_| bad())?;
+                    if !n.is_finite() || !(0.0..=1.0).contains(&n) {
+                        return Err(bad());
+                    }
+                    config.tool_diameter_tolerance_mm = n;
                 }
                 "tolerance_percent" => {
                     let n: f64 = value.parse().map_err(|_| bad())?;

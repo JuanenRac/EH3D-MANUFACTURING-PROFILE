@@ -42,6 +42,12 @@ pub enum MproError {
     /// A machine file of a plugin that has no mapping to a profile.
     #[error("the plugin `{0}` has no mapping to a profile (only cnc and laser have)")]
     UnsupportedPlugin(String),
+    /// A citation of a profile is not one.
+    #[error("the citation cannot be read: {0}")]
+    BadCitation(String),
+    /// The crib of the tool manager is not one, or cannot be trusted.
+    #[error("the crib cannot be read: {0}")]
+    BadCrib(String),
     /// A measurement is not a finite number, so it cannot be compared with a limit.
     #[error("the measurement `{0}` is not a finite number")]
     NonFiniteMeasurement(String),

@@ -61,6 +61,9 @@ pub struct Profile {
     /// The source of the profile as a whole.
     #[serde(default)]
     pub source: String,
+    /// The version of the profile, when the person who keeps it numbers them; a profile without it has the same content and hash as before it existed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub version: Option<std::num::NonZeroU32>,
     /// The tool table.
     #[serde(default)]
     pub tools: Vec<Tool>,
@@ -467,6 +470,7 @@ mod tests {
             name: "Board house".into(),
             kind: Kind::Supplier,
             source: "price list".into(),
+            version: None,
             tools: vec![
                 Tool {
                     number: 1,

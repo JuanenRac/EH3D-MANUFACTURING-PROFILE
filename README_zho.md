@@ -18,14 +18,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-172-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-182-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.0.9-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
 ---
 
-**诚实性核对 - 今天真正能运行的内容：** 一个 Rust 库和一个命令行，读取限值始终带单位的 JSON 配置文件，找出其中的问题（没有单位的数字、错误的限值、相互冲突的刀具定义、没有来源的限制），用其内容的 SHA-256 引用它，并把设计的测量值与限值比较，指出限值、来源和补救办法。所有这些只用自身测试生成的数据运行过。`from-machine` 会把服务器上 `cnc` 或 `laser` 机床的机床文件转换成机床配置文件；没有从正在运行的服务器读取过任何内容。尚不存在：读取其他插件和刀具管理器的机床文件。
+**诚实性核对 - 今天真正能运行的内容：** 一个 Rust 库和一个命令行，读取限值始终带单位的 JSON 配置文件，找出其中的问题（没有单位的数字、错误的限值、相互冲突的刀具定义、没有来源的限制），用其内容的 SHA-256 引用它，并把设计的测量值与限值比较，指出限值、来源和补救办法。所有这些只用自身测试生成的数据运行过。`from-machine` 会把服务器上 `cnc` 或 `laser` 机床的机床文件转换成机床配置文件；没有从正在运行的服务器读取过任何内容。它还会生成并核对配置文件的引用（`cite`、`check-citation`），并把其刀具表与刀具管理器的刀具清单进行比较（`check-tools`）；没有读取过任何真实车间的刀具清单。尚不存在：读取其他插件的机床文件。
 
 ---
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | 版本 | `0.0.9` |
 | 成熟度 | 脚手架 |
-| 测试 | 172 |
+| 测试 | 182 |
 | 技术栈 | Rust, Python 3.10+ |
 | 真实硬件 | 尚未在硬件上运行 |
 
@@ -52,14 +52,14 @@ GPL-3.0-or-later - see LICENSE
 | 领域 | 状态 | 在这里的含义 |
 |---|---|---|
 | 仓库检查 | 🟡 | 仓库检查、图片检查以及基础部分的 68 个测试都在 CI 中运行并通过。 |
-| 测试 | 🟡 | Rust 代码的 104 个测试和基础部分的 68 个测试在计算机上通过。它们只使用测试自己生成的数据。 |
+| 测试 | 🟡 | Rust 代码的 114 个测试和基础部分的 68 个测试在计算机上通过。它们只使用测试自己生成的数据。 |
 | 真实硬件 | 🟠 | 没有在任何机床或电路板上运行过：这里没有任何内容在硬件上试过。 |
-| 计划的功能 | 🟠 | 已编写：每个名称都带单位的配置文件、刀具表、带来源的供应商限制、引用配置文件的哈希以及违规说明。服务器上 `cnc` 或 `laser` 机床的机床文件已对应到配置文件（`from-machine`）。未编写：与其他插件和刀具管理器的机床文件的对应。 |
-| 需求 | 🟠 | 在 22 项需求中，15 项已实现，7 项处于原型阶段；没有一项已验证，所有内容都只用测试生成的数据运行过。 |
+| 计划的功能 | 🟠 | 已编写：每个名称都带单位的配置文件、刀具表、带来源的供应商限制、引用配置文件的哈希以及违规说明。服务器上 `cnc` 或 `laser` 机床的机床文件已对应到配置文件（`from-machine`）。配置文件引用（`cite`、`check-citation`）以及刀具表与刀具管理器刀具清单的比较（`check-tools`）已编写。未编写：与其他插件的机床文件的对应。 |
+| 需求 | 🟠 | 在 22 项需求中，17 项已实现，5 项处于原型阶段；没有一项已验证，所有内容都只用测试生成的数据运行过。 |
 
 ## 🎯 概述
 
-* **已有内容：** 一个无窗口的库和命令行，读取 JSON 配置文件、检查它（`check`）、输出其哈希（`hash`），并把设计的测量值与之比较（`verify`）。 它还会说明配置文件两个版本之间的变化（`diff`）：哪些限制变严、变松、被添加或被移除。 `from-machine` 根据服务器上 `cnc` 或 `laser` 机床的机床文件生成该机床的配置文件。 **计划中：** 读取其他插件和刀具管理器的机床文件，以及一种服务器任务。
+* **已有内容：** 一个无窗口的库和命令行，读取 JSON 配置文件、检查它（`check`）、输出其哈希（`hash`），并把设计的测量值与之比较（`verify`）。 它还会说明配置文件两个版本之间的变化（`diff`）：哪些限制变严、变松、被添加或被移除。 `from-machine` 根据服务器上 `cnc` 或 `laser` 机床的机床文件生成该机床的配置文件。 它会输出并核对配置文件的引用（有版本时包含版本）（`cite`、`check-citation`），并把刀具表与刀具管理器的刀具清单进行比较（`check-tools`）。 **计划中：** 读取其他插件的机床文件，以及一种服务器任务。
 
 ## 🧩 在 EH3D 中的角色
 
@@ -89,7 +89,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 测试
 
-代码有 104 个测试（`cargo test`），基础部分有 68 个（`python -I -m unittest discover -s tools -p "test_*.py"`）；全部在计算机上通过。CI 运行仓库检查、图片检查、基础部分的测试，并对 Rust 代码在 Linux 和 Windows 上运行格式检查、把警告当作错误的 clippy 以及测试。
+代码有 114 个测试（`cargo test`），基础部分有 68 个（`python -I -m unittest discover -s tools -p "test_*.py"`）；全部在计算机上通过。CI 运行仓库检查、图片检查、基础部分的测试，并对 Rust 代码在 Linux 和 Windows 上运行格式检查、把警告当作错误的 clippy 以及测试。
 
 ## 🏗️ 构建与发布
 
