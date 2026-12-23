@@ -18,14 +18,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-172-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-182-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.0.9-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
 ---
 
-**Verificação de honestidade - o que corre hoje:** uma biblioteca Rust e uma linha de comandos que leem um perfil JSON cujos limites trazem sempre a sua unidade, encontram o que está errado (números sem unidade, limites incorretos, ferramentas definidas em conflito, restrições sem fonte), citam-no pelo SHA-256 do seu conteúdo e comparam as medidas de um projeto com os seus limites, indicando o limite, a fonte e o remédio. Tudo correu apenas com dados feitos pelos próprios testes. `from-machine` transforma o ficheiro de máquina de uma máquina `cnc` ou `laser` do servidor num perfil de máquina; não se leu nada de um servidor em funcionamento. O que não existe: a leitura dos ficheiros de máquina dos outros plugins e do gestor de ferramentas.
+**Verificação de honestidade - o que corre hoje:** uma biblioteca Rust e uma linha de comandos que leem um perfil JSON cujos limites trazem sempre a sua unidade, encontram o que está errado (números sem unidade, limites incorretos, ferramentas definidas em conflito, restrições sem fonte), citam-no pelo SHA-256 do seu conteúdo e comparam as medidas de um projeto com os seus limites, indicando o limite, a fonte e o remédio. Tudo correu apenas com dados feitos pelos próprios testes. `from-machine` transforma o ficheiro de máquina de uma máquina `cnc` ou `laser` do servidor num perfil de máquina; não se leu nada de um servidor em funcionamento. Também escreve e verifica a citação de um perfil (`cite`, `check-citation`) e compara a sua tabela de ferramentas com o inventário do gestor de ferramentas (`check-tools`); não se leu o inventário de nenhuma oficina real. O que não existe: a leitura dos ficheiros de máquina dos outros plugins.
 
 ---
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Versão | `0.0.9` |
 | Maturidade | Estrutura inicial |
-| Testes | 172 |
+| Testes | 182 |
 | Tecnologias | Rust, Python 3.10+ |
 | Em hardware real | Ainda não executado em hardware |
 
@@ -52,14 +52,14 @@ Cada linha é uma parte deste repositório e a luz diz até onde chega hoje. É 
 | Área | Estado | O que significa aqui |
 |---|---|---|
 | Verificações do repositório | 🟡 | A verificação do repositório, a das imagens e os 68 testes da base correm na CI e passam. |
-| Testes | 🟡 | Os 104 testes do código Rust e os 68 da base passam num computador. Usam apenas dados feitos pelos próprios testes. |
+| Testes | 🟡 | Os 114 testes do código Rust e os 68 da base passam num computador. Usam apenas dados feitos pelos próprios testes. |
 | Hardware real | 🟠 | Não foi executado em nenhuma máquina nem placa: nada aqui foi experimentado em hardware. |
-| Função planeada | 🟠 | Escrito: o perfil com unidades em cada nome, a tabela de ferramentas, as restrições do fornecedor com a sua fonte, o hash que cita um perfil e a explicação de uma violação. O ficheiro de máquina de uma máquina `cnc` ou `laser` do servidor é transformado num perfil (`from-machine`). Por escrever: a correspondência com os ficheiros de máquina dos outros plugins e do gestor de ferramentas. |
-| Requisitos | 🟠 | Dos 22 requisitos, 15 estão implementados e 7 em protótipo; nenhum está validado e tudo só correu com dados feitos pelos testes. |
+| Função planeada | 🟠 | Escrito: o perfil com unidades em cada nome, a tabela de ferramentas, as restrições do fornecedor com a sua fonte, o hash que cita um perfil e a explicação de uma violação. O ficheiro de máquina de uma máquina `cnc` ou `laser` do servidor é transformado num perfil (`from-machine`). Estão escritas a citação de um perfil (`cite`, `check-citation`) e a comparação da tabela de ferramentas com o inventário do gestor de ferramentas (`check-tools`). Por escrever: a correspondência com os ficheiros de máquina dos outros plugins. |
+| Requisitos | 🟠 | Dos 22 requisitos, 17 estão implementados e 5 em protótipo; nenhum está validado e tudo só correu com dados feitos pelos testes. |
 
 ## 🎯 Visão geral
 
-* **O que existe:** uma biblioteca e uma linha de comandos, sem janela, que leem um perfil JSON, verificam-no (`check`), mostram o seu hash (`hash`) e comparam com ele as medidas de um projeto (`verify`). Diz também o que mudou entre duas versões de um perfil (`diff`): que limites ficaram mais apertados, mais largos, foram acrescentados ou removidos. `from-machine` cria o perfil de uma máquina `cnc` ou `laser` a partir do seu ficheiro de máquina do servidor. **Planeado:** a leitura dos ficheiros de máquina dos outros plugins e do gestor de ferramentas, e um tipo de tarefa do servidor.
+* **O que existe:** uma biblioteca e uma linha de comandos, sem janela, que leem um perfil JSON, verificam-no (`check`), mostram o seu hash (`hash`) e comparam com ele as medidas de um projeto (`verify`). Diz também o que mudou entre duas versões de um perfil (`diff`): que limites ficaram mais apertados, mais largos, foram acrescentados ou removidos. `from-machine` cria o perfil de uma máquina `cnc` ou `laser` a partir do seu ficheiro de máquina do servidor. Mostra e verifica a citação de um perfil, com a sua versão quando a tem (`cite`, `check-citation`), e compara a tabela de ferramentas com o inventário do gestor de ferramentas (`check-tools`). **Planeado:** a leitura dos ficheiros de máquina dos outros plugins e um tipo de tarefa do servidor.
 
 ## 🧩 Papel no EH3D
 
@@ -89,7 +89,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Testes
 
-O código tem 104 testes (`cargo test`) e a base tem 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); todos passam num computador. A CI executa a verificação do repositório, a das imagens, os testes da base e, para o código Rust, a verificação do formato, o clippy com os avisos tratados como erros e os testes em Linux e Windows.
+O código tem 114 testes (`cargo test`) e a base tem 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); todos passam num computador. A CI executa a verificação do repositório, a das imagens, os testes da base e, para o código Rust, a verificação do formato, o clippy com os avisos tratados como erros e os testes em Linux e Windows.
 
 ## 🏗️ Compilação e publicação
 

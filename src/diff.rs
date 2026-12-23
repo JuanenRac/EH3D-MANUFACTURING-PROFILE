@@ -150,6 +150,17 @@ pub fn diff(old: &Profile, new: &Profile) -> Vec<Change> {
             format!("`{}` -> `{}`", old.source, new.source),
         ));
     }
+    if old.version != new.version {
+        let text = |v: Option<std::num::NonZeroU32>| match v {
+            Some(n) => n.to_string(),
+            None => "none".to_string(),
+        };
+        out.push(change(
+            ChangeKind::Header,
+            "version",
+            format!("{} -> {}", text(old.version), text(new.version)),
+        ));
+    }
     let names: BTreeSet<&String> = old.limits.keys().chain(new.limits.keys()).collect();
     for name in names {
         match (old.limits.get(name), new.limits.get(name)) {
@@ -250,6 +261,7 @@ mod tests {
             name: "Board house".to_string(),
             kind: Kind::Supplier,
             source: "price list".to_string(),
+            version: None,
             tools: Vec::new(),
             limits: limits
                 .iter()

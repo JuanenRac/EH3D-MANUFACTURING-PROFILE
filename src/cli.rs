@@ -22,6 +22,10 @@ eh3d-manufacturing-profile [--config FILE] <command>
   check <profile.json>                     list what is wrong: numbers without a unit, bad limits, conflicting tools, restrictions without a source
   hash <profile.json>                      print the SHA-256 that cites the content of the profile
   diff <old.json> <new.json>               tell what changed between two versions of a profile: limits tighter, looser, added or removed, tools and sources
+  cite <profile.json>                      print the citation of the profile (name, kind, version and SHA-256) for another record to keep
+  check-citation <citation.json> <profile.json>
+                                           say whether the citation is of this content, of the profile before it changed, or of another profile
+  check-tools <profile.json> <crib.json>   compare the tool table with the crib of the tool manager: numbers it lacks and diameters that differ
   from-machine <machine.json>              make the profile of a machine file of the server (the body of POST /work/machines of a cnc or laser machine);
                                            the profile is printed as JSON and the settings that are not limits are told on the error output
   verify <profile.json> <measurements.json>
@@ -141,12 +145,65 @@ fn dispatch(
                 changes.len(),
                 loosened
             );
+            if let Some(version) = new.version {
+                if old.version == new.version && !changes.is_empty() {
+                    let _ = writeln!(
+                        out,
+                        "# the content changed and the version is still {version}"
+                    );
+                }
+            }
             let failed = if config.diff_fail_only_on_loosened {
                 loosened > 0
             } else {
                 !changes.is_empty()
             };
             Ok(if failed { 1 } else { 0 })
+        }
+        ["cite", _] => {
+            let profile = load(&args[1])?;
+            let findings = profile.check(&config);
+            if !findings.is_empty() {
+                print_findings(out, &findings);
+                let _ = writeln!(
+                    out,
+                    "# {} findings in the profile: it is not cited",
+                    findings.len()
+                );
+                return Ok(1);
+            }
+            let json = serde_json::to_string_pretty(&crate::citation::cite(&profile))
+                .map_err(|e| Some(MproError::BadJson(e.to_string())))?;
+            let _ = writeln!(out, "{json}");
+            Ok(0)
+        }
+        ["check-citation", _, _] => {
+            let text = read_text(Path::new(&args[1]), config.max_file_bytes).map_err(Some)?;
+            let citation = crate::citation::Citation::from_json(&text).map_err(Some)?;
+            let profile = load(&args[2])?;
+            let (code, line) = match citation.check(&profile) {
+                crate::citation::Cited::Same => (0, "cited: the citation is of this profile"),
+                crate::citation::Cited::Changed => (
+                    1,
+                    "changed: the citation is of this profile with other content",
+                ),
+                crate::citation::Cited::Other => (1, "other: the citation is of another profile"),
+            };
+            let _ = writeln!(out, "{line}");
+            Ok(code)
+        }
+        ["check-tools", _, _] => {
+            let profile = load(&args[1])?;
+            let text = read_text(Path::new(&args[2]), config.max_file_bytes).map_err(Some)?;
+            let crib = crate::crib::read_crib(&text, &config).map_err(Some)?;
+            if profile.tools.is_empty() {
+                let _ = writeln!(out, "# nothing was compared: the profile has no tools");
+                return Ok(1);
+            }
+            let findings = crate::crib::compare_tools(&profile, &crib, &config);
+            print_findings(out, &findings);
+            let _ = writeln!(out, "# {} findings", findings.len());
+            Ok(if findings.is_empty() { 0 } else { 1 })
         }
         ["from-machine", _] => {
             let text = read_text(Path::new(&args[1]), config.max_file_bytes).map_err(Some)?;
@@ -501,6 +558,102 @@ mod tests {
         assert_eq!(code, 2, "{err}");
         assert_eq!(err.lines().count(), 1, "{err}");
         assert!(err.contains("forged"), "{err}");
+    }
+}
+
+#[cfg(test)]
+mod citation_and_crib_tests {
+    use super::*;
+    use std::fs;
+
+    fn call(list: &[&str]) -> (i32, String, String) {
+        let args: Vec<String> = list.iter().map(|s| s.to_string()).collect();
+        let (mut out, mut err) = (Vec::new(), Vec::new());
+        let code = run(&args, &mut out, &mut err);
+        (
+            code,
+            String::from_utf8(out).unwrap(),
+            String::from_utf8(err).unwrap(),
+        )
+    }
+
+    fn file(dir: &tempfile::TempDir, name: &str, text: &str) -> String {
+        let path = dir.path().join(name);
+        fs::write(&path, text).unwrap();
+        path.to_string_lossy().into_owned()
+    }
+
+    const ONE: &str = r#"{"name":"m","kind":"machine","version":1,"tools":[{"number":1,"diameter_mm":0.8}],"limits":{"max_height_mm":{"value":10}}}"#;
+
+    #[test]
+    fn cite_and_check_citation_tell_a_changed_profile_apart_from_another() {
+        let dir = tempfile::tempdir().unwrap();
+        let one = file(&dir, "one.json", ONE);
+        let two = file(&dir, "two.json", &ONE.replace("10", "12"));
+        let other = file(&dir, "other.json", &ONE.replace("\"m\"", "\"n\""));
+        let (code, text, err) = call(&["cite", &one]);
+        assert_eq!(code, 0, "{err}");
+        let citation = file(&dir, "c.json", &text);
+        assert_eq!(call(&["check-citation", &citation, &one]).0, 0);
+        let (code, text, _) = call(&["check-citation", &citation, &two]);
+        assert_eq!(code, 1);
+        assert!(text.starts_with("changed:"), "{text}");
+        let (code, text, _) = call(&["check-citation", &citation, &other]);
+        assert_eq!(code, 1);
+        assert!(text.starts_with("other:"), "{text}");
+        assert_eq!(call(&["check-citation", &one, &one]).0, 2);
+        let bad = file(
+            &dir,
+            "bad.json",
+            &ONE.replace("max_height_mm", "max_height"),
+        );
+        let (code, text, _) = call(&["cite", &bad]);
+        assert_eq!(code, 1);
+        assert!(text.contains("it is not cited"), "{text}");
+    }
+
+    #[test]
+    fn diff_says_when_the_content_changed_under_the_same_version() {
+        let dir = tempfile::tempdir().unwrap();
+        let one = file(&dir, "one.json", ONE);
+        let same_number = file(&dir, "same.json", &ONE.replace("10", "12"));
+        let next = file(
+            &dir,
+            "next.json",
+            &ONE.replace("10", "12")
+                .replace("\"version\":1", "\"version\":2"),
+        );
+        let (_, text, _) = call(&["diff", &one, &same_number]);
+        assert!(text.contains("the version is still 1"), "{text}");
+        let (_, text, _) = call(&["diff", &one, &next]);
+        assert!(text.contains("header [version]: 1 -> 2"), "{text}");
+        assert!(!text.contains("still"), "{text}");
+    }
+
+    #[test]
+    fn check_tools_exit_codes() {
+        let dir = tempfile::tempdir().unwrap();
+        let one = file(&dir, "one.json", ONE);
+        let good = file(
+            &dir,
+            "good.json",
+            r#"{"schema_version":1,"tools":[{"id":1,"name":"d","kind":"drill","diameter_mm":0.8}]}"#,
+        );
+        let wrong = file(
+            &dir,
+            "wrong.json",
+            r#"{"tools":[{"id":1,"diameter_mm":1}]}"#,
+        );
+        let empty = file(&dir, "none.json", r#"{"name":"m","kind":"machine"}"#);
+        assert_eq!(call(&["check-tools", &one, &good]).0, 0);
+        let (code, text, _) = call(&["check-tools", &one, &wrong]);
+        assert_eq!(code, 1);
+        assert!(text.contains("PHOENIX-MPRO-003"), "{text}");
+        let (code, text, _) = call(&["check-tools", &empty, &good]);
+        assert_eq!(code, 1);
+        assert!(text.contains("nothing was compared"), "{text}");
+        assert_eq!(call(&["check-tools", &one, &one]).0, 2);
+        assert_eq!(call(&["check-tools", &one]).0, 2);
     }
 }
 

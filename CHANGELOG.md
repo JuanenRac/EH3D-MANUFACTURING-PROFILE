@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **A version of a profile can be cited:** a profile may number its versions (`version`, a whole number from 1; a profile without it keeps the same hash), `cite` prints the citation (name, kind, version and SHA-256), `check-citation` says whether a citation is of this content, of the profile before it changed, or of another profile (exit 1 when it is not of this content), and `diff` shows a change of version and says when the content changed under the same number. 7 new tests.
+
+- **The tool table is compared with the crib of the tool manager:** `check-tools` reads a crib in the format of the tool manager and tells the tool numbers of the profile that it lacks or has with another diameter (the setting `tool_diameter_tolerance_mm`, 0 by default); the crib is only read, and no crib of a real workshop has been tried. 3 new tests.
+
 ### Changed
 
 - Documentation: the At a glance table and the tests badge count the Rust tests together with the base tests, the stack names Rust, and the quick start, testing and build sections describe the Rust code (including that EH3D-COMMON must be cloned beside the repository)

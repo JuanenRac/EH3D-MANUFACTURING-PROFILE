@@ -115,6 +115,7 @@ pub fn from_machine_file(text: &str) -> Result<FromMachine, MproError> {
                 file.id, file.plugin
             )
         },
+        version: None,
         tools: Vec::new(),
         limits,
     };

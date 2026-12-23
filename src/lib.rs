@@ -15,8 +15,10 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
+pub mod citation;
 pub mod cli;
 pub mod config;
+pub mod crib;
 pub mod diff;
 pub mod error;
 pub mod machine_file;
