@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.0] - Profile citations and a check against the tool inventory
+
 ### Added
 
 - **A version of a profile can be cited:** a profile may number its versions (`version`, a whole number from 1; a profile without it keeps the same hash), `cite` prints the citation (name, kind, version and SHA-256), `check-citation` says whether a citation is of this content, of the profile before it changed, or of another profile (exit 1 when it is not of this content), and `diff` shows a change of version and says when the content changed under the same number. 7 new tests.
