@@ -6,6 +6,10 @@ All notable changes to this project are documented here.
 
 - **`--help` and `-h` print the usage and end with 0 (fix).** They printed it on the error output as a wrong use (exit code 2), although the convention of the suite says that `--help` ends with 0.
 
+### Changed
+
+- **One word for one thing in the translations:** Spanish says "archivo" (it said "fichero" in places); Japanese says "機械" for the machine; Chinese says "机器" for the machine. The term the suite already used most was taken; no native speaker reviewed it.
+
 ## [0.1.0] - Profile citations and a check against the tool inventory
 
 ### Added
