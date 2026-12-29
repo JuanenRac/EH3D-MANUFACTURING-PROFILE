@@ -24,7 +24,8 @@ eh3d-manufacturing-profile [--config FILE] <command>
   diff <old.json> <new.json>               tell what changed between two versions of a profile: limits tighter, looser, added or removed, tools and sources
   cite <profile.json>                      print the citation of the profile (name, kind, version and SHA-256) for another record to keep
   check-citation <citation.json> <profile.json>
-                                           say whether the citation is of this content, of the profile before it changed, or of another profile
+                                           say whether the citation is of this content, of the profile before it changed, or of another profile;
+                                           a test record or a technical passport that keeps citations (`profiles`) can be given in place of the citation
   check-tools <profile.json> <crib.json>   compare the tool table with the crib of the tool manager: numbers it lacks and diameters that differ
   from-machine <machine.json>              make the profile of a machine file of the server (the body of POST /work/machines of a cnc or laser machine);
                                            the profile is printed as JSON and the settings that are not limits are told on the error output
@@ -183,9 +184,9 @@ fn dispatch(
         }
         ["check-citation", _, _] => {
             let text = read_text(Path::new(&args[1]), config.max_file_bytes).map_err(Some)?;
-            let citation = crate::citation::Citation::from_json(&text).map_err(Some)?;
+            let citations = crate::citation::citations_in(&text).map_err(Some)?;
             let profile = load(&args[2])?;
-            let (code, line) = match citation.check(&profile) {
+            let (code, line) = match crate::citation::judge(&citations, &profile) {
                 crate::citation::Cited::Same => (0, "cited: the citation is of this profile"),
                 crate::citation::Cited::Changed => (
                     1,
@@ -614,6 +615,39 @@ mod citation_and_crib_tests {
         let (code, text, _) = call(&["cite", &bad]);
         assert_eq!(code, 1);
         assert!(text.contains("it is not cited"), "{text}");
+    }
+
+    #[test]
+    fn check_citation_reads_the_citations_that_a_record_or_a_passport_keeps() {
+        let dir = tempfile::tempdir().unwrap();
+        let one = file(&dir, "one.json", ONE);
+        let two = file(&dir, "two.json", &ONE.replace("10", "12"));
+        let other = file(&dir, "other.json", &ONE.replace("\"m\"", "\"n\""));
+        let (code, citation, err) = call(&["cite", &other]);
+        assert_eq!(code, 0, "{err}");
+        let (_, mine, _) = call(&["cite", &one]);
+        // the closest citation of the list counts, and the other fields of the file are not read
+        let kept = file(
+            &dir,
+            "record.json",
+            &format!(r#"{{"instrument":"scope","profiles":[{citation},{mine}]}}"#),
+        );
+        assert_eq!(call(&["check-citation", &kept, &one]).0, 0);
+        let (code, text, _) = call(&["check-citation", &kept, &two]);
+        assert_eq!(code, 1);
+        assert!(text.starts_with("changed:"), "{text}");
+        let none = file(&dir, "none.json", r#"{"profiles":[]}"#);
+        let (code, text, _) = call(&["check-citation", &none, &one]);
+        assert_eq!(code, 1);
+        assert!(text.starts_with("other:"), "{text}");
+        for bad in [
+            r#"{"profiles":1}"#,
+            r#"{"profiles":[{"profile":"m","kind":"machine","sha256":"AB"}]}"#,
+            r#"{"profiles":[],"profiles":[]}"#,
+        ] {
+            let path = file(&dir, "bad.json", bad);
+            assert_eq!(call(&["check-citation", &path, &one]).0, 2, "{bad}");
+        }
     }
 
     #[test]

@@ -18,7 +18,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-182-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-183-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.1.1-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.1.1` |
 | Maturity | Scaffolding |
-| Tests | 182 |
+| Tests | 183 |
 | Stack | Rust, Python 3.10+ |
 | On real hardware | Not run on hardware yet |
 
@@ -52,14 +52,14 @@ Each line is one part of this repository and the light says how far it is today.
 | Area | State | What it means here |
 |---|---|---|
 | Repository checks | 🟡 | The repository check, the check of the pictures and the 68 tests of the base run in CI and pass. |
-| Tests | 🟡 | 114 tests of the Rust code and the 68 of the base pass on a computer. They use only data made by the tests themselves. |
+| Tests | 🟡 | 115 tests of the Rust code and the 68 of the base pass on a computer. They use only data made by the tests themselves. |
 | Real hardware | 🟠 | Not run on any machine or board: nothing here has been tried on hardware. |
 | Planned function | 🟠 | Written: the profile with units in every name, the tool table, supplier restrictions with their source, the hash that cites a profile and the explanation of a violation. The machine file of a `cnc` or `laser` machine of the server is mapped to a profile (`from-machine`). The citation of a profile (`cite`, `check-citation`) and the comparison of the tool table with the crib of the tool manager (`check-tools`) are written. Not written: the mapping of the machine files of the other plugins. |
-| Requirements | 🟠 | Of the 22 requirements, 17 are implemented and 5 are at prototype; none is validated, and everything has only run on data made by the tests. |
+| Requirements | 🟠 | Of the 23 requirements, 18 are implemented and 5 are at prototype; none is validated, and everything has only run on data made by the tests. |
 
 ## 🎯 Overview
 
-* **What exists:** a library and a command line, without a window, that read a JSON profile, check it (`check`), print its hash (`hash`) and compare the measurements of a design with it (`verify`). It also tells what changed between two versions of a profile (`diff`): which limits became tighter, looser, added or removed. `from-machine` makes the profile of a `cnc` or `laser` machine from its machine file of the server. It prints and checks the citation of a profile, with its version when it has one (`cite`, `check-citation`), and compares the tool table with the crib of the tool manager (`check-tools`). **Planned:** the reading of the machine files of the other plugins and a kind of server task.
+* **What exists:** a library and a command line, without a window, that read a JSON profile, check it (`check`), print its hash (`hash`) and compare the measurements of a design with it (`verify`). It also tells what changed between two versions of a profile (`diff`): which limits became tighter, looser, added or removed. `from-machine` makes the profile of a `cnc` or `laser` machine from its machine file of the server. It prints and checks the citation of a profile, with its version when it has one (`cite`, `check-citation`), and compares the tool table with the crib of the tool manager (`check-tools`). **Planned:** the reading of the machine files of the other plugins and a kind of server task. `check-citation` also reads the citations that a technical passport or a test record keeps.
 
 ## 🧩 Role in EH3D
 
@@ -89,7 +89,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Testing
 
-The code has 114 tests (`cargo test`) and the base has 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); all pass on a computer. The CI runs the repository check, the check of the pictures, the tests of the base and, for the Rust code, the format check, clippy with warnings as errors and the tests on Linux and Windows.
+The code has 115 tests (`cargo test`) and the base has 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); all pass on a computer. The CI runs the repository check, the check of the pictures, the tests of the base and, for the Rust code, the format check, clippy with warnings as errors and the tests on Linux and Windows.
 
 ## 🏗️ Build & Release
 
