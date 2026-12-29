@@ -40,6 +40,41 @@ pub enum Cited {
     Other,
 }
 
+/// Only the list of citations of a test record or of a technical passport; the other fields of those files are not read here.
+#[derive(Deserialize)]
+struct Holder {
+    profiles: Vec<Citation>,
+}
+
+/// The citations in a text: one citation as `cite` writes it, or the list `profiles` of a test record or of a technical passport that keeps them.
+pub fn citations_in(text: &str) -> Result<Vec<Citation>, MproError> {
+    let text = without_bom(text);
+    let keeps_a_list = serde_json::from_str::<serde_json::Value>(text)
+        .is_ok_and(|value| value.get("profiles").is_some());
+    if !keeps_a_list {
+        return Ok(vec![Citation::from_json(text)?]);
+    }
+    let holder: Holder =
+        serde_json::from_str(text).map_err(|e| MproError::BadCitation(e.to_string()))?;
+    for citation in &holder.profiles {
+        citation.check_hash()?;
+    }
+    Ok(holder.profiles)
+}
+
+/// What a list of citations says about a profile: the closest of them. An empty list cites another profile, that is, not this one.
+pub fn judge(citations: &[Citation], profile: &Profile) -> Cited {
+    let mut best = Cited::Other;
+    for citation in citations {
+        match citation.check(profile) {
+            Cited::Same => return Cited::Same,
+            Cited::Changed => best = Cited::Changed,
+            Cited::Other => {}
+        }
+    }
+    best
+}
+
 /// The citation of the content of a profile as it is now.
 pub fn cite(profile: &Profile) -> Citation {
     Citation {
@@ -60,17 +95,23 @@ impl Citation {
             return Err(bad("a JSON object was expected".into()));
         }
         let citation: Citation = serde_json::from_str(text).map_err(|e| bad(e.to_string()))?;
-        let hex = citation.sha256.len() == 64
-            && citation
+        citation.check_hash()?;
+        Ok(citation)
+    }
+
+    fn check_hash(&self) -> Result<(), MproError> {
+        let hex = self.sha256.len() == 64
+            && self
                 .sha256
                 .bytes()
                 .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
-        if !hex {
-            return Err(bad(
-                "the sha256 is not 64 lower-case hexadecimal digits".into()
-            ));
+        if hex {
+            Ok(())
+        } else {
+            Err(MproError::BadCitation(
+                "the sha256 is not 64 lower-case hexadecimal digits".into(),
+            ))
         }
-        Ok(citation)
     }
 
     /// Whether the citation is of this profile. The hash alone decides that the content is the cited one; a name, kind or version that does not go with that hash

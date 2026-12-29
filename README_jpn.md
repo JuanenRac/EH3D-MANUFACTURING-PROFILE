@@ -18,7 +18,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-182-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-183-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.1.1-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | バージョン | `0.1.1` |
 | 成熟度 | 足場 |
-| テスト | 182 |
+| テスト | 183 |
 | 技術スタック | Rust, Python 3.10+ |
 | 実機での動作 | まだハードウェアでは実行していません |
 
@@ -52,14 +52,14 @@ GPL-3.0-or-later - see LICENSE
 | 領域 | 状態 | ここでの意味 |
 |---|---|---|
 | リポジトリ チェック | 🟡 | リポジトリ チェック、画像のチェック、基盤の 68 件のテストは CI で実行され、通っています。 |
-| テスト | 🟡 | Rust コードの 114 件と基盤の 68 件のテストがコンピューター上で成功します。使うのはテスト自身が作ったデータだけです。 |
+| テスト | 🟡 | Rust コードの 115 件と基盤の 68 件のテストがコンピューター上で成功します。使うのはテスト自身が作ったデータだけです。 |
 | 実機 | 🟠 | どの機械やボードでも実行していません。ここにあるものは、ハードウェア上で試していません。 |
 | 計画中の機能 | 🟠 | 作成済み：すべての名前に単位を持つプロファイル、工具表、出典付きのサプライヤー制約、プロファイルを指すハッシュ、違反の説明。サーバーの `cnc` または `laser` 機械の機械ファイルはプロファイルに対応付けます（`from-machine`）。プロファイルの引用（`cite`、`check-citation`）と、工具表と工具管理の工具一覧との比較（`check-tools`）は作成済みです。未作成：他のプラグインの機械ファイルとの対応付け。 |
-| 要件 | 🟠 | 22 件の要件のうち、17 件は実装済み、5 件はプロトタイプです。検証済みのものはなく、すべてテストが作ったデータでしか動かしていません。 |
+| 要件 | 🟠 | 23 件の要件のうち、18 件は実装済み、5 件はプロトタイプです。検証済みのものはなく、すべてテストが作ったデータでしか動かしていません。 |
 
 ## 🎯 概要
 
-* **あるもの：** ウィンドウのないライブラリとコマンドラインで、JSON プロファイルを読み、検査し（`check`）、ハッシュを表示し（`hash`）、設計の測定値と比べます（`verify`）。 プロファイルの 2 つの版の間で何が変わったかも示します（`diff`）：どの制限が厳しく、緩く、追加、削除されたか。 `from-machine` は、サーバーの `cnc` または `laser` 機械の機械ファイルからその機械のプロファイルを作ります。 プロファイルの引用（版がある場合は版も含む）を表示して照合し（`cite`、`check-citation`）、工具表を工具管理の工具一覧と比べます（`check-tools`）。 **計画中：** 他のプラグインの機械ファイルの読み取り、サーバーのタスクの一種。
+* **あるもの：** ウィンドウのないライブラリとコマンドラインで、JSON プロファイルを読み、検査し（`check`）、ハッシュを表示し（`hash`）、設計の測定値と比べます（`verify`）。 プロファイルの 2 つの版の間で何が変わったかも示します（`diff`）：どの制限が厳しく、緩く、追加、削除されたか。 `from-machine` は、サーバーの `cnc` または `laser` 機械の機械ファイルからその機械のプロファイルを作ります。 プロファイルの引用（版がある場合は版も含む）を表示して照合し（`cite`、`check-citation`）、工具表を工具管理の工具一覧と比べます（`check-tools`）。 **計画中：** 他のプラグインの機械ファイルの読み取り、サーバーのタスクの一種。 `check-citation` は、技術パスポートや試験記録が保持する引用も読み取ります。
 
 ## 🧩 EH3D での役割
 
@@ -89,7 +89,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 テスト
 
-コードには 114 件のテスト（`cargo test`）、基盤には 68 件のテスト（`python -I -m unittest discover -s tools -p "test_*.py"`）があり、すべてコンピューター上で通っています。CI は、リポジトリ チェック、画像のチェック、基盤のテストに加え、Rust コードについては書式チェック、警告をエラーとする clippy、そしてテストを Linux と Windows で実行します。
+コードには 115 件のテスト（`cargo test`）、基盤には 68 件のテスト（`python -I -m unittest discover -s tools -p "test_*.py"`）があり、すべてコンピューター上で通っています。CI は、リポジトリ チェック、画像のチェック、基盤のテストに加え、Rust コードについては書式チェック、警告をエラーとする clippy、そしてテストを Linux と Windows で実行します。
 
 ## 🏗️ ビルドとリリース
 

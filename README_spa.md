@@ -18,7 +18,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-182-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-183-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.1.1-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Versión | `0.1.1` |
 | Madurez | Andamiaje |
-| Pruebas | 182 |
+| Pruebas | 183 |
 | Pila tecnológica | Rust, Python 3.10+ |
 | En hardware real | Aún no se ha ejecutado en hardware |
 
@@ -52,14 +52,14 @@ Cada línea es una parte de este repositorio y la luz dice hasta dónde llega ho
 | Área | Estado | Qué significa aquí |
 |---|---|---|
 | Comprobaciones del repositorio | 🟡 | La comprobación del repositorio, la de las imágenes y las 68 pruebas de la base se ejecutan en el CI y pasan. |
-| Pruebas | 🟡 | Las 114 pruebas del código Rust y las 68 de la base pasan en un ordenador. Usan solo datos hechos por las propias pruebas. |
+| Pruebas | 🟡 | Las 115 pruebas del código Rust y las 68 de la base pasan en un ordenador. Usan solo datos hechos por las propias pruebas. |
 | Hardware real | 🟠 | No se ha ejecutado en ninguna máquina ni placa: nada de aquí se ha probado en hardware. |
 | Función planificada | 🟠 | Escrito: el perfil con unidades en cada nombre, la tabla de herramientas, las restricciones de proveedor con su fuente, el hash que cita un perfil y la explicación de una infracción. El archivo de máquina de una máquina `cnc` o `laser` del servidor se convierte en un perfil (`from-machine`). Están escritas la cita de un perfil (`cite`, `check-citation`) y la comparación de la tabla de herramientas con el inventario del gestor de herramientas (`check-tools`). Sin escribir: la correspondencia con los archivos de máquina de los demás complementos. |
-| Requisitos | 🟠 | De los 22 requisitos, 17 están implementados y 5 en prototipo; ninguno está validado y todo solo se ha ejecutado con datos hechos por las pruebas. |
+| Requisitos | 🟠 | De los 23 requisitos, 18 están implementados y 5 en prototipo; ninguno está validado y todo solo se ha ejecutado con datos hechos por las pruebas. |
 
 ## 🎯 Resumen
 
-* **Lo que existe:** una biblioteca y una línea de comandos, sin ventana, que leen un perfil JSON, lo comprueban (`check`), muestran su hash (`hash`) y comparan con él las medidas de un diseño (`verify`). También dice qué cambió entre dos versiones de un perfil (`diff`): qué límites se estrecharon, se aflojaron, se añadieron o se quitaron. `from-machine` crea el perfil de una máquina `cnc` o `laser` a partir de su archivo de máquina del servidor. Muestra y comprueba la cita de un perfil, con su versión cuando la tiene (`cite`, `check-citation`), y compara la tabla de herramientas con el inventario del gestor de herramientas (`check-tools`). **Planificado:** la lectura de los archivos de máquina de los demás complementos y un tipo de tarea del servidor.
+* **Lo que existe:** una biblioteca y una línea de comandos, sin ventana, que leen un perfil JSON, lo comprueban (`check`), muestran su hash (`hash`) y comparan con él las medidas de un diseño (`verify`). También dice qué cambió entre dos versiones de un perfil (`diff`): qué límites se estrecharon, se aflojaron, se añadieron o se quitaron. `from-machine` crea el perfil de una máquina `cnc` o `laser` a partir de su archivo de máquina del servidor. Muestra y comprueba la cita de un perfil, con su versión cuando la tiene (`cite`, `check-citation`), y compara la tabla de herramientas con el inventario del gestor de herramientas (`check-tools`). **Planificado:** la lectura de los archivos de máquina de los demás complementos y un tipo de tarea del servidor. `check-citation` lee también las citas que guarda un pasaporte técnico o un registro de pruebas.
 
 ## 🧩 Papel en EH3D
 
@@ -89,7 +89,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Pruebas
 
-El código tiene 114 pruebas (`cargo test`) y la base tiene 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); todas pasan en un ordenador. El CI ejecuta la comprobación del repositorio, la de las imágenes, las pruebas de la base y, para el código Rust, la comprobación de formato, clippy con las advertencias como errores y las pruebas en Linux y Windows.
+El código tiene 115 pruebas (`cargo test`) y la base tiene 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); todas pasan en un ordenador. El CI ejecuta la comprobación del repositorio, la de las imágenes, las pruebas de la base y, para el código Rust, la comprobación de formato, clippy con las advertencias como errores y las pruebas en Linux y Windows.
 
 ## 🏗️ Compilación y publicación
 
