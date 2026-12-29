@@ -6,6 +6,8 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- A zizmor check of the GitHub workflows runs on every pull request and push that changes them; it is advice, only findings of high severity or above fail the run.
+
 - **`check-citation` reads the citations that another record keeps:** a technical passport or a test record with a list `profiles` can be given in place of a citation; the closest citation of the list counts (cited, changed, or none of this profile). Only that list is read. 1 new test.
 
 ## [0.1.1] - Fixes and improvements
