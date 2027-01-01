@@ -235,7 +235,28 @@ pub fn diff(old: &Profile, new: &Profile) -> Vec<Change> {
             (None, None) => {}
         }
     }
+    // two profiles with another hash never compare as the same: a field with no line of its own is still told
+    if out.is_empty() && content(old) != content(new) {
+        out.push(change(
+            ChangeKind::Changed,
+            "content",
+            "the profiles differ in a field that the comparison does not list, such as the note of a tool"
+                .to_string(),
+        ));
+    }
     out
+}
+
+/// The hash of the profile without regard to the order of its tool table.
+fn content(profile: &Profile) -> String {
+    let mut sorted = profile.clone();
+    sorted.tools.sort_by(|a, b| {
+        a.number
+            .cmp(&b.number)
+            .then(a.diameter_mm.total_cmp(&b.diameter_mm))
+            .then(a.note.cmp(&b.note))
+    });
+    sorted.hash()
 }
 
 /// How many of the changes hold a design to less than before (or cannot be classified).
@@ -272,6 +293,21 @@ mod tests {
 
     fn kinds(changes: &[Change]) -> Vec<ChangeKind> {
         changes.iter().map(|c| c.kind).collect()
+    }
+
+    #[test]
+    fn a_field_without_a_line_of_its_own_is_still_a_difference() {
+        let mut old = profile(&[("min_track_mm", 0.15)]);
+        old.tools.push(Tool {
+            number: 1,
+            diameter_mm: 3.0,
+            note: String::new(),
+        });
+        let mut new = old.clone();
+        new.tools[0].note = "worn".to_string();
+        let changes = diff(&old, &new);
+        assert_eq!(kinds(&changes), vec![ChangeKind::Changed]);
+        assert_eq!(changes[0].subject, "content");
     }
 
     #[test]

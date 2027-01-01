@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Profiles with another hash never compare as the same (fix):** a difference in a field with no line of its own, such as the note of a tool, is told as `content`.
+- **A change of documents alone runs the tests that check them (fix).**
+- **The rules and the notes for contributors no longer say that there is no code (fix).**
+
 - **Gaps of a profile are told (fix):** `from-machine` names the settings that bound a job and are not in the machine file; `check` says when a profile has no limits and reports as findings a tool number 0, a percentage above 100 and a negative turn, feed, percentage or count (a profile with one of these no longer passes); `verify` names the measurements that no limit mentions, without changing its exit code. 3 new tests.
 
 - **The greatest feed of a CNC machine is a limit (fix):** `from-machine` turns `feed_max_mm_min` into `max_feed_mm_min`; before, the profile did not bound the feed. The other settings are now reported as not translated.
