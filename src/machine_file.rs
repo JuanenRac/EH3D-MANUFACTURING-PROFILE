@@ -71,6 +71,8 @@ pub struct FromMachine {
     pub profile: Profile,
     /// The settings of the file that are not limits and so are not in the profile, sorted.
     pub not_mapped: Vec<String>,
+    /// The settings that bound a job and are not in the file: the profile does not limit them, whatever the server fills in.
+    pub absent: Vec<String>,
 }
 
 /// Read a machine file of the server and make its profile. A plugin without a mapping, a mapped setting that is not a finite number and a file that is not the body of
@@ -105,6 +107,12 @@ pub fn from_machine_file(text: &str) -> Result<FromMachine, MproError> {
             },
         );
     }
+    let mut absent: Vec<String> = table
+        .iter()
+        .filter(|(setting, _)| !file.settings.contains_key(*setting))
+        .map(|(setting, _)| (*setting).to_string())
+        .collect();
+    absent.sort();
     let profile = Profile {
         name: file.name,
         kind: Kind::Machine,
@@ -123,6 +131,7 @@ pub fn from_machine_file(text: &str) -> Result<FromMachine, MproError> {
     Ok(FromMachine {
         profile,
         not_mapped,
+        absent,
     })
 }
 
