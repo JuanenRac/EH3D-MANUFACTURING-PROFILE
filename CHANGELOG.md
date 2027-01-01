@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.2] - Profiles whose gaps and differences are told
+
+**Fixes:** profiles with another hash never compare as the same, the greatest feed of a CNC machine is a limit, and missing limits are told.
+
+**New:** `check-citation` reads the citations kept by a passport or a test record.
+
 ### Fixed
 
 - **Profiles with another hash never compare as the same (fix):** a difference in a field with no line of its own, such as the note of a tool, is told as `content`.
