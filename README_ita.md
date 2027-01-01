@@ -52,7 +52,7 @@ Ogni riga è una parte di questo repository e il semaforo dice a che punto è og
 | Area | Stato | Cosa significa qui |
 |---|---|---|
 | Controlli del repository | 🟡 | Il controllo del repository, quello delle immagini e i 68 test della base girano nella CI e passano. |
-| Test | 🟡 | I 115 test del codice Rust e i 68 della base passano su un computer. Usano solo dati prodotti dai test stessi. |
+| Test | 🟡 | I 116 test del codice Rust e i 68 della base passano su un computer. Usano solo dati prodotti dai test stessi. |
 | Hardware reale | 🟠 | Non eseguito su nessuna macchina né scheda: nulla qui è stato provato su hardware. |
 | Funzione pianificata | 🟠 | Scritto: il profilo con unità in ogni nome, la tabella utensili, le restrizioni del fornitore con la loro fonte, l'hash che cita un profilo e la spiegazione di una violazione. Il file macchina di una macchina `cnc` o `laser` del server è trasformato in un profilo (`from-machine`). Sono scritte la citazione di un profilo (`cite`, `check-citation`) e il confronto della tabella utensili con l'inventario del gestore utensili (`check-tools`). Non scritto: la corrispondenza con i file macchina degli altri plugin. |
 | Requisiti | 🟠 | Dei 23 requisiti, 18 sono implementati e 5 a livello di prototipo; nessuno è validato e tutto è stato eseguito solo su dati prodotti dai test. |
@@ -89,7 +89,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Test
 
-Il codice ha 115 test (`cargo test`) e la base ne ha 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); tutti passano su un computer. La CI esegue il controllo del repository, quello delle immagini, i test della base e, per il codice Rust, il controllo del formato, clippy con gli avvisi trattati come errori e i test su Linux e Windows.
+Il codice ha 116 test (`cargo test`) e la base ne ha 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); tutti passano su un computer. La CI esegue il controllo del repository, quello delle immagini, i test della base e, per il codice Rust, il controllo del formato, clippy con gli avvisi trattati come errori e i test su Linux e Windows.
 
 ## 🏗️ Compilazione e rilascio
 

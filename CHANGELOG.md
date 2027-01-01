@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The greatest feed of a CNC machine is a limit (fix):** `from-machine` turns `feed_max_mm_min` into `max_feed_mm_min`; before, the profile did not bound the feed. The other settings are now reported as not translated.
+
 ### Added
 
 - A zizmor check of the GitHub workflows runs on every pull request and push that changes them; it is advice, only findings of high severity or above fail the run.

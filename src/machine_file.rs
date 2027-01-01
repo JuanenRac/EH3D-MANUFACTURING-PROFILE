@@ -37,6 +37,7 @@ const CNC: &[Mapping] = &[
     ("jog_max_mm", "max_jog_mm"),
     ("jog_max_feed", "max_jog_feed_mm_min"),
     ("spindle_max_rpm", "max_spindle_rpm"),
+    ("feed_max_mm_min", "max_feed_mm_min"),
     ("rapid_mm_min", "max_rapid_mm_min"),
 ];
 
@@ -207,6 +208,17 @@ mod tests {
         assert_eq!(made.not_mapped, vec!["connection", "latch_on_stop"]);
         let made = from_machine_file(LASER_FILE).unwrap();
         assert_eq!(made.not_mapped, vec!["max_s", "over_limit"]);
+    }
+
+    #[test]
+    fn the_greatest_feed_of_a_cnc_machine_is_a_limit_and_comes_back_under_its_name() {
+        let text = r#"{"name":"m","plugin":"cnc","settings":{"feed_max_mm_min":2000}}"#;
+        let made = from_machine_file(text).unwrap();
+        assert_eq!(made.profile.limits["max_feed_mm_min"].value, 2000.0);
+        assert!(made.not_mapped.is_empty());
+        let (settings, left) = settings_of(&made.profile, "cnc").unwrap();
+        assert_eq!(settings["feed_max_mm_min"].as_f64(), Some(2000.0));
+        assert!(left.is_empty());
     }
 
     #[test]

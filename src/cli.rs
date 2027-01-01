@@ -28,7 +28,7 @@ eh3d-manufacturing-profile [--config FILE] <command>
                                            a test record or a technical passport that keeps citations (`profiles`) can be given in place of the citation
   check-tools <profile.json> <crib.json>   compare the tool table with the crib of the tool manager: numbers it lacks and diameters that differ
   from-machine <machine.json>              make the profile of a machine file of the server (the body of POST /work/machines of a cnc or laser machine);
-                                           the profile is printed as JSON and the settings that are not limits are told on the error output
+                                           the profile is printed as JSON and the settings that were not translated are told on the error output
   verify <profile.json> <measurements.json>
                                            compare the measurements of a design (a JSON object of quantity to number) with the limits;
                                            the profile is checked first and nothing is compared while it has findings
@@ -219,7 +219,7 @@ fn dispatch(
             if !made.not_mapped.is_empty() {
                 let _ = writeln!(
                     err,
-                    "# {} settings are not limits and are not in the profile: {}",
+                    "# {} settings were not translated and are not in the profile: {}",
                     made.not_mapped.len(),
                     one_line(&made.not_mapped.join(", "))
                 );
