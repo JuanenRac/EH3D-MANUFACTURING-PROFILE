@@ -130,6 +130,12 @@ fn dispatch(
             let findings = profile.check(&config);
             print_findings(out, &findings);
             let _ = writeln!(out, "# {} findings", findings.len());
+            if profile.limits.is_empty() {
+                let _ = writeln!(
+                    out,
+                    "# the profile has no limits: a design is held to nothing by it"
+                );
+            }
             Ok(if findings.is_empty() { 0 } else { 1 })
         }
         ["hash", _] => {
@@ -224,6 +230,14 @@ fn dispatch(
                     one_line(&made.not_mapped.join(", "))
                 );
             }
+            if !made.absent.is_empty() {
+                let _ = writeln!(
+                    err,
+                    "# {} settings that bound a job are not in the file, so the profile does not limit them: {}",
+                    made.absent.len(),
+                    made.absent.join(", ")
+                );
+            }
             Ok(0)
         }
         ["verify", _, _] => {
@@ -259,6 +273,15 @@ fn dispatch(
                     "# {} limits not evaluated, no measurement answers them: {}",
                     unmeasured.len(),
                     one_line(&unmeasured.join(", "))
+                );
+            }
+            let unlimited = profile.unlimited(&measurements);
+            if !unlimited.is_empty() {
+                let _ = writeln!(
+                    out,
+                    "# warning: {} measurements were compared with nothing, no limit mentions them: {}",
+                    unlimited.len(),
+                    one_line(&unlimited.join(", "))
                 );
             }
             let compared = profile.limits.keys().any(|name| {
@@ -897,5 +920,52 @@ mod output_and_input_tests {
         assert!(err.contains("pnp"), "{err}");
         assert_eq!(call(&["from-machine", "no-such-file.json"]).0, 2);
         assert_eq!(call(&["from-machine"]).0, 2);
+    }
+
+    #[test]
+    fn a_setting_the_machine_file_lacks_and_a_profile_without_limits_are_told() {
+        let work = tempfile::tempdir().unwrap();
+        let file = work.path().join("machine.json");
+        fs::write(&file, r#"{"name":"Mill","plugin":"cnc","settings":{}}"#).unwrap();
+        let (code, text, err) = call(&["from-machine", file.to_str().unwrap()]);
+        assert_eq!(code, 0, "{err}");
+        assert!(
+            err.contains("not in the file") && err.contains("spindle_max_rpm"),
+            "{err}"
+        );
+        let profile = work.path().join("profile.json");
+        fs::write(&profile, &text).unwrap();
+        let (code, out, _) = call(&["check", profile.to_str().unwrap()]);
+        assert_eq!(code, 0, "{out}");
+        assert!(out.contains("has no limits"), "{out}");
+    }
+
+    #[test]
+    fn a_value_that_makes_no_sense_and_a_tool_zero_are_findings() {
+        let work = tempfile::tempdir().unwrap();
+        let file = work.path().join("p.json");
+        fs::write(
+            &file,
+            r#"{"name":"m","kind":"machine","tools":[{"number":0,"diameter_mm":1}],"limits":{"max_power_percent":{"value":400},"max_spindle_rpm":{"value":-1},"min_temp_c":{"value":-20}}}"#,
+        )
+        .unwrap();
+        let (code, out, _) = call(&["check", file.to_str().unwrap()]);
+        assert_eq!(code, 1, "{out}");
+        assert!(out.contains("above 100 percent"), "{out}");
+        assert!(out.contains("cannot be negative"), "{out}");
+        assert!(out.contains("starts at 1"), "{out}");
+        assert!(out.contains("# 3 findings"), "{out}");
+    }
+
+    #[test]
+    fn verify_tells_the_measurements_that_no_limit_mentions() {
+        let plain = r#"{"name":"A","kind":"supplier","source":"s","limits":{"min_track_mm":{"value":0.15}}}"#;
+        let (_work, profile, measured) = two_files(plain, r#"{"track_mm":0.2,"drill_mm":0.1}"#);
+        let (code, out, _) = call(&["verify", &profile, &measured]);
+        assert_eq!(code, 0, "{out}");
+        assert!(
+            out.contains("compared with nothing") && out.contains("drill_mm"),
+            "{out}"
+        );
     }
 }

@@ -247,6 +247,14 @@ impl Profile {
                     "the diameter must be a positive number".into(),
                 ));
             }
+            // the crib of the tool manager has no tool 0: the same rule here
+            if tool.number == 0 {
+                out.push(f(
+                    Code::BadLimit,
+                    &subject,
+                    "the number of a tool starts at 1".into(),
+                ));
+            }
             match seen.get(&tool.number) {
                 Some(d) if *d != tool.diameter_mm => out.push(f(
                     Code::ConflictingTool,
@@ -284,6 +292,25 @@ impl Profile {
                     Code::BadLimit,
                     name,
                     "the value is not a finite number".into(),
+                ));
+            }
+            // a turn, a feed, a percentage and a count are never below zero; a length or a temperature may be
+            if limit.value < 0.0
+                && ["_rpm", "_mm_min", "_percent", "_count"]
+                    .iter()
+                    .any(|unit| name.ends_with(unit))
+            {
+                out.push(f(
+                    Code::BadLimit,
+                    name,
+                    format!("the value {} cannot be negative", limit.value),
+                ));
+            }
+            if name.ends_with("_percent") && limit.value.is_finite() && limit.value > 100.0 {
+                out.push(f(
+                    Code::BadLimit,
+                    name,
+                    format!("the value {} is above 100 percent", limit.value),
                 ));
             }
             if config.require_source
@@ -329,6 +356,20 @@ impl Profile {
             .keys()
             .filter(|name| {
                 split_limit(name).is_some_and(|(_, quantity)| !measurements.contains_key(quantity))
+            })
+            .cloned()
+            .collect()
+    }
+
+    /// The measurements that no limit mentions, sorted: `verify` compares them with nothing.
+    pub fn unlimited(&self, measurements: &BTreeMap<String, f64>) -> Vec<String> {
+        measurements
+            .keys()
+            .filter(|quantity| {
+                !self
+                    .limits
+                    .keys()
+                    .any(|name| split_limit(name).is_some_and(|(_, q)| q == quantity.as_str()))
             })
             .cloned()
             .collect()
