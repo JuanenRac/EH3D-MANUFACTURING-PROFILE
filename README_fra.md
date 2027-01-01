@@ -18,7 +18,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-183-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-188-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.1.1-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.1.1` |
 | Maturité | Échafaudage |
-| Tests | 183 |
+| Tests | 188 |
 | Pile technique | Rust, Python 3.10+ |
 | Sur du matériel réel | Pas encore exécuté sur du matériel |
 
@@ -52,7 +52,7 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 | Domaine | État | Ce que cela veut dire ici |
 |---|---|---|
 | Contrôles du dépôt | 🟡 | Le contrôle du dépôt, celui des images et les 68 tests de la base tournent dans la CI et réussissent. |
-| Tests | 🟡 | Les 119 tests du code Rust et les 68 de la base réussissent sur un ordinateur. Ils n'utilisent que des données faites par les tests eux-mêmes. |
+| Tests | 🟡 | Les 120 tests du code Rust et les 68 de la base réussissent sur un ordinateur. Ils n'utilisent que des données faites par les tests eux-mêmes. |
 | Matériel réel | 🟠 | Non exécuté sur une machine ni une carte : rien ici n'a été essayé sur du matériel. |
 | Fonction prévue | 🟠 | Écrit : le profil avec des unités dans chaque nom, la table d'outils, les restrictions de fournisseur avec leur source, le hash qui cite un profil et l'explication d'une violation. Le fichier de machine d'une machine `cnc` ou `laser` du serveur est transformé en profil (`from-machine`). La citation d'un profil (`cite`, `check-citation`) et la comparaison de la table d'outils avec l'inventaire du gestionnaire d'outils (`check-tools`) sont écrites. Non écrit : la correspondance avec les fichiers de machine des autres greffons. |
 | Exigences | 🟠 | Sur les 23 exigences, 18 sont mises en œuvre et 5 sont au stade de prototype ; aucune n'est validée, et tout n'a tourné que sur des données faites par les tests. |
@@ -89,7 +89,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Tests
 
-Le code a 119 tests (`cargo test`) et la base en a 68 (`python -I -m unittest discover -s tools -p "test_*.py"`) ; tous réussissent sur un ordinateur. La CI exécute le contrôle du dépôt, celui des images, les tests de la base et, pour le code Rust, la vérification du format, clippy avec les avertissements traités comme des erreurs et les tests sous Linux et Windows.
+Le code a 120 tests (`cargo test`) et la base en a 68 (`python -I -m unittest discover -s tools -p "test_*.py"`) ; tous réussissent sur un ordinateur. La CI exécute le contrôle du dépôt, celui des images, les tests de la base et, pour le code Rust, la vérification du format, clippy avec les avertissements traités comme des erreurs et les tests sous Linux et Windows.
 
 ## 🏗️ Compilation et publication
 

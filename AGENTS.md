@@ -1,6 +1,6 @@
 # AGENTS.md: rules for anyone who changes EH3D-MANUFACTURING-PROFILE
 
-EH3D-MANUFACTURING-PROFILE: planned as a manager of profiles of the capabilities of factory machinery and the restrictions of suppliers. Software licence: GPL-3.0-or-later; every source file starts with an SPDX header.
+EH3D-MANUFACTURING-PROFILE: early code of a manager of profiles of the capabilities of factory machinery and the restrictions of suppliers. Software licence: GPL-3.0-or-later; every source file starts with an SPDX header.
 
 ## 1. Before you start
 
